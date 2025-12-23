@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FBI | Intelligence Aptitude Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --fbi-blue: #0a192f;
+            --fbi-gold: #c5a059;
+            --fbi-red: #8b0000;
+            --fbi-gray: #ccd6f6;
+            --classified-bg: #020c1b;
+            --paper-dark: #0f172a;
+            --success-green: #4ade80;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--classified-bg);
+            color: var(--fbi-gray);
+            margin: 0; padding: 0;
+            background-image: radial-gradient(circle at center, #112240 0%, #020c1b 100%);
+        }
+
+        .header {
+            border-bottom: 2px solid var(--fbi-gold);
+            padding: 20px;
+            background: var(--fbi-blue);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .seal {
+            display: flex; align-items: center; gap: 15px;
+            font-family: 'Special Elite', cursive;
+            letter-spacing: 2px;
+        }
+
+        .seal-icon {
+            width: 50px; height: 50px;
+            background: var(--fbi-gold);
+            border-radius: 50%; display: grid; place-items: center;
+            color: var(--fbi-blue); font-weight: 900; font-size: 1.5rem;
+        }
+
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+
+        .dossier-card {
+            background: var(--paper-dark);
+            border: 1px solid #233554;
+            padding: 40px; border-radius: 4px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+        }
+
+        .dossier-card::before {
+            content: "TOP SECRET // SENSITIVE";
+            position: absolute; top: 10px; right: 20px;
+            font-family: 'Special Elite'; color: var(--fbi-red); font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        .case-number {
+            font-family: 'Special Elite';
+            color: var(--fbi-gold);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .q-text {
+            font-size: 1.3rem; font-weight: 700; color: #fff;
+            margin-bottom: 25px; border-left: 4px solid var(--fbi-gold); padding-left: 20px;
+        }
+
+        .option-container { display: grid; gap: 12px; }
+
+        .option-item {
+            background: #112240; border: 1px solid #233554;
+            padding: 18px 25px; border-radius: 4px; cursor: pointer;
+            transition: 0.2s; font-weight: 500;
+        }
+
+        .option-item:hover { border-color: var(--fbi-gold); background: #1d3359; }
+        
+        .selected-correct { border-color: var(--success-green) !important; background: rgba(74, 222, 128, 0.1) !important; color: var(--success-green); }
+        .selected-wrong { border-color: var(--fbi-red) !important; background: rgba(139, 0, 0, 0.1) !important; color: var(--fbi-red); }
+        .disabled { pointer-events: none; opacity: 0.8; }
+
+        .intel-report {
+            margin-top: 20px; padding: 20px;
+            background: rgba(10, 25, 47, 0.8);
+            color: var(--fbi-gold);
+            font-size: 0.95rem; border: 1px dashed var(--fbi-gold);
+            display: none; 
+            animation: fadeIn 0.5s ease;
+            font-family: 'Special Elite', monospace;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #result-screen { display: none; }
+
+        .vignette {
+            text-align: center; border: 3px double var(--fbi-gold);
+            padding: 60px 40px; background: rgba(10, 25, 47, 0.95);
+        }
+
+        .score-box {
+            font-size: 6rem; font-weight: 900; 
+            color: var(--fbi-gold); margin: 20px 0;
+            font-family: 'Special Elite';
+        }
+
+        .status-stamp {
+            display: inline-block; padding: 15px 40px;
+            border: 8px solid; border-radius: 15px;
+            font-family: 'Special Elite'; font-size: 3rem;
+            transform: rotate(-12deg); margin: 30px 0;
+            text-transform: uppercase;
+        }
+
+        .status-pass { color: var(--success-green); border-color: var(--success-green); }
+        .status-fail { color: var(--fbi-red); border-color: var(--fbi-red); }
+
+        .stat-detail {
+            font-size: 1.2rem; margin-bottom: 40px;
+            border-top: 1px solid var(--fbi-gold);
+            border-bottom: 1px solid var(--fbi-gold);
+            padding: 20px 0; width: 100%;
+        }
+
+        .btn-action {
+            background: var(--fbi-gold); color: var(--fbi-blue);
+            padding: 18px 45px; border: none; font-weight: 900;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 2px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="seal">
+            <div class="seal-icon">FBI</div>
+            <div>DEPARTMENT OF JUSTICE<br><small>INTELLIGENCE DIVISION</small></div>
+        </div>
+        <div id="access-level" style="color: var(--fbi-gold); font-weight: 700;">LEVEL: Q-CLEARANCE</div>
+    </header>
+
+    <div class="container" id="exam-area">
+        <div style="margin-bottom: 30px;">
+            <h2 style="font-family: 'Special Elite';">PHASE 04: SYSTEM ARCHITECTURE EVALUATION</h2>
+            <p style="color: #8892b0;">Instruksi: Analisis data di bawah secara berurutan.</p>
+        </div>
+
+        <div id="questions-mount"></div>
+
+        <div style="text-align: center;">
+            <button class="btn-action" id="finalize-btn" style="display: none;" onclick="processResults()">FINALIZE DOSSIER</button>
+        </div>
+    </div>
+
+    <div class="container" id="result-screen">
+        <div class="vignette">
+            <h1 style="font-family: 'Special Elite'; letter-spacing: 5px; color: #fff;">ASSESSMENT REPORT</h1>
+            <div class="score-box" id="score-display">0%</div>
+            <div class="stat-detail">
+                TOTAL VALIDASI: <span id="correct-count" style="color: var(--success-green);">0</span> / <span id="total-questions">0</span>
+            </div>
+            <div id="stamp" class="status-stamp">PENDING</div>
+            <p id="summary-text" style="font-size: 1.1rem; color: #8892b0; margin-bottom: 30px;"></p>
+            <button class="btn-action" onclick="location.reload()">RE-AUTHENTICATE</button>
+        </div>
+    </div>
+
+<script>
+    const examData = [
+         {
+            q: "Salah satu kelebihan sistem operasi dengan pendekatan berlapis (layered system) dalam hal modularitas dan keamanan adalah ....",
+            o: [
+                "semua lapisan dirancang agar dapat saling berkomunikasi langsung tanpa batasan, sehingga proses berjalan lebih cepat dan fleksibel.",
+                "setiap lapisan berfungsi untuk menggabungkan seluruh komponen sistem agar lebih efisien dalam mengakses perangkat keras.",
+                "setiap lapisan bekerja secara mandiri, hanya berinteraksi dengan lapisan di bawahnya, sehingga kesalahan dapat diisolasi dengan mudah.",
+                "semua lapisan ditempatkan pada satu ruang sistem operasi agar setiap fungsi dapat digunakan secara bersamaan oleh seluruh modul",
+                ],
+            a: 2,
+            d: "Struktur berlapis membagi sistem operasi menjadi beberapa tingkat (layer). Lapisan terbawah adalah perangkat keras dan lapisan teratas adalah antarmuka pengguna. Modularitas tercapai karena setiap lapisan hanya menggunakan fungsi dari lapisan di bawahnya, sehingga jika terjadi kesalahan pada satu lapisan, hal tersebut lebih mudah dideteksi dan diperbaiki tanpa mengganggu seluruh sistem."
+        },
+        {
+            q: "Berdasarkan struktur sistem UNIX, sistem operasi ini pada dasarnya terdiri atas dua bagian utama, yaitu kernel dan program sistem. Fungsi utama kernel dalam struktur tersebut adalah….",
+            o: [
+                "menyediakan antarmuka dan perintah bagi pengguna untuk menjalankan aplikasi dan program",
+                "mengelola sumber daya sistem seperti memori, CPU, dan perangkat I/O melalui layanan system call",
+                "menyimpan file dan direktori pengguna secara efisien.",
+                "menghubungkan program aplikasi dengan pustaka sistem."
+            ],
+            a: 1,
+            d: "Kernel adalah inti dari sistem operasi yang bertindak sebagai jembatan antara aplikasi dan perangkat keras. Tugas utamanya meliputi manajemen memori, penjadwalan CPU, serta penanganan input/output"
+        },
+
+    {
+        "q": "Ketika dua proses melakukan update pada variabel yang sama secara bersamaan tanpa mekanisme sinkronisasi, kondisi yang dapat terjadi adalah ....",
+        "o": ["starvation", "race condition", "context switching", "multithreading"],
+        "a": 1,
+        "d": "Race condition terjadi saat output akhir bergantung pada urutan eksekusi proses yang tidak tersinkronisasi."
+    },
+    {
+        "q": "Salah satu keunggulan utama dari metode contiguous allocation dalam sistem berkas adalah...",
+        "o": [
+            "tidak mengalami fragmentasi eksternal dan mudah dikembangkan",
+            "memungkinkan file tumbuh dinamis tanpa batasan ruang",
+            "waktu akses yang cepat karena blok file tersimpan berdekatan",
+            "tidak membutuhkan perhitungan alamat blok pada saat akses langsung"
+        ],
+        "a": 2,
+        "d": "Karena blok data disimpan secara berurutan, pergerakan head disk (seek time) menjadi minimal."
+    },
+    {
+        "q": "Pada multithreading, implicit threading membantu mengurangi beban programmer karena ....",
+        "o": [
+            "programmer harus mengatur sinkronisasi thread secara manual",
+            "sistem atau library yang menangani pembentukan dan pengelolaan thread",
+            "semua thread dijalankan secara sekuensial tanpa paralelisme",
+            "thread tidak perlu lagi menggunakan sinkronisasi antar proses"
+        ],
+        "a": 1,
+        "d": "Implicit threading mentransfer tanggung jawab pembuatan dan manajemen thread dari programmer ke compiler atau library."
+    },
+    {
+        "q": "Thread adalah unit terkecil dalam proses yang dapat dijadwalkan oleh sistem operasi. Salah satu kelebihan penggunaan thread dibandingkan proses adalah ....",
+        "o": [
+            "thread selalu berjalan pada prosesor yang berbeda secara fisik",
+            "thread memiliki ruang memori yang benar-benar terpisah dengan proses induknya",
+            "thread dapat berbagi memori dan resource dalam satu proses sehingga lebih efisien",
+            "thread hanya dapat dijalankan jika proses induknya selesai terlebih dahulu"
+        ],
+        "a": 2,
+        "d": "Thread berbagi 'address space' yang sama dalam satu proses, sehingga penggunaan resource lebih hemat dibanding membuat proses baru."
+    },
+    {
+        "q": "Tujuan utama penjadwalan disk dalam sistem operasi adalah...",
+        "o": [
+            "menentukan urutan proses yang akan dieksekusi oleh CPU secara bergantian",
+            "mengatur prioritas proses agar CPU tidak menganggur",
+            "mengoptimalkan pergerakan head disk agar waktu akses menjadi efisien",
+            "menentukan ukuran sektor dan jumlah silinder dalam media penyimpanan"
+        ],
+        "a": 2,
+        "d": "Penjadwalan disk bertujuan untuk meminimalkan waktu cari (seek time) dengan mengatur urutan permintaan I/O."
+    },
+    {
+        "q": "Dalam desain sistem operasi, pemisahan antara kebijakan (policy) dan mekanisme (mechanism) dilakukan karena….",
+        "o": [
+            "setiap perubahan kebijakan tidak boleh menyebabkan perubahan mekanisme",
+            "mekanisme harus berubah setiap kali kebijakan berubah",
+            "kebijakan digunakan untuk menentukan cara sistem melakukan tindakan teknis",
+            "pemisahan ini diperlukan untuk menggabungkan seluruh fungsi OS ke dalam satu modul"
+        ],
+        "a": 0,
+        "d": "Pemisahan ini memungkinkan fleksibilitas; kebijakan (apa yang dilakukan) bisa diubah tanpa harus merombak mekanisme (bagaimana melakukannya)."
+    },
+    {
+        "q": "Dalam perkembangan sistem operasi modern, cloud computing menjadi salah satu konsep yang banyak diterapkan dalam berbagai layanan. Manakah pernyataan berikut yang paling tepat menjelaskan pengertian cloud computing beserta manfaatnya dalam konteks sistem operasi….",
+        "o": [
+            "cloud computing adalah metode untuk mempercepat prosesor komputer, sehingga sistem operasi dapat berjalan lebih cepat tanpa memerlukan internet.",
+            "cloud computing adalah layanan komputasi melalui internet yang memungkinkan sistem operasi mengakses penyimpanan, aplikasi, dan proses secara remote sehingga meningkatkan fleksibilitas dan efisiensi penggunaan sumber daya.",
+            "cloud computing adalah teknologi penyimpanan lokal yang terintegrasi dengan sistem operasi untuk mengurangi penggunaan memori fisik.",
+            "cloud computing adalah fitur sistem operasi yang hanya berfungsi untuk melakukan backup otomatis tanpa interaksi dengan server eksternal."
+        ],
+        "a": 1,
+        "d": "Cloud computing memindahkan beban komputasi dan penyimpanan ke server remote yang diakses melalui internet."
+    },
+    {
+        "q": "Seorang administrator baru diminta memahami fungsi beberapa direktori utama Linux agar dapat melakukan konfigurasi sistem dengan benar. Manakah pernyataan berikut yang paling tepat menggambarkan fungsi direktori /root, /home, /etc, /usr, dan /var….",
+        "o": [
+            "/root menyimpan file konfigurasi sistem, /home untuk log sistem, /etc untuk akun pengguna, /usr untuk file sementara, dan /var untuk program aplikasi.",
+            "/root adalah direktori home untuk user root, /home untuk direktori pengguna biasa, /etc untuk file konfigurasi sistem, /usr untuk aplikasi dan library, dan /var untuk data yang sering berubah seperti log.",
+            "/root adalah direktori tempat aplikasi diinstal, /home untuk kernel, /etc untuk data sementara, /usr untuk proses aktif, dan /var untuk driver perangkat.",
+            "Semua direktori tersebut hanya digunakan untuk menyimpan file sementara dan tidak memiliki perbedaan fungsi."
+        ],
+        "a": 1,
+        "d": "Setiap direktori di Linux memiliki standar fungsi (FHS), misalnya /etc khusus untuk file konfigurasi sistem."
+    },
+    {
+        "q": "Pernyataan yang benar mengenai pengertian proses dalam sistem operasi adalah …",
+        "o": [
+            "Proses adalah file program yang tersimpan di storage tanpa memerlukan sumber daya system",
+            "Proses adalah program yang sedang dieksekusi dan membutuhkan sumber daya seperti CPU, memori, dan I/O",
+            "Proses adalah kumpulan data yang tidak berhubungan dengan eksekusi program",
+            "Proses hanya merujuk pada program yang belum dieksekusi"
+        ],
+        "a": 1,
+        "d": "Program adalah entitas pasif (file di disk), sedangkan proses adalah entitas aktif yang sedang dijalankan."
+    },
+    {
+        "q": "Process Control Block (PCB) merupakan struktur data pada sistem operasi yang digunakan untuk menyimpan informasi penting mengenai suatu proses. Informasi yang disimpan di dalam PCB meliputi state proses, program counter, dan register CPU. Tujuan utama PCB adalah untuk ....",
+        "o": [
+            "menyimpan seluruh instruksi program secara permanen",
+            "menyimpan informasi proses sehingga dapat dikelola oleh sistem operasi",
+            "menyimpan file yang sedang digunakan oleh pengguna",
+            "menjalankan semua proses secara bersamaan tanpa interupsi"
+        ],
+        "a": 1,
+        "d": "PCB menyimpan status proses agar OS dapat melakukan interupsi dan melanjutkan proses tersebut nanti (context switching)."
+    },
+    {
+        "q": "Paging merupakan teknik manajemen memori yang....",
+        "o": [
+            "membagi memori menjadi segmen logis berdasarkan kebutuhan program",
+            "membagi memori menjadi blok-blok kecil berukuran tetap yang disebut frame",
+            "menyimpan seluruh proses dalam cache untuk mempercepat eksekusi",
+            "menukar isi memori utama dengan memori sekunder secara berkala"
+        ],
+        "a": 1,
+        "d": "Paging membagi memori fisik menjadi frame dan memori logis menjadi page dengan ukuran yang sama untuk menghindari fragmentasi eksternal."
+    },
+    {
+        "q": "Saat seorang teknisi hendak menginstal Windows 10 pada sebuah komputer lama, ia harus memastikan bahwa perangkat tersebut memenuhi persyaratan minimum. Dari opsi berikut, manakah kombinasi spesifikasi minimum yang diperlukan agar Windows 10 dapat terpasang dengan benar….",
+        "o": [
+            "prosesor 1 GHz, RAM 2 GB, Storage 16 GB",
+            "prosesor 2 GHz, RAM 4 GB, Storage 32 GB, GPU mendukung DirectX 10",
+            "prosesor 1 GHz, RAM 2 GB, Storage 32 GB, GPU mendukung DirectX 9",
+            "prosesor 1.5 GHz, RAM 2 GB, Storage 64 GB, GPU mendukung DirectX 11"
+        ],
+        "a": 2,
+        "d": "Sesuai persyaratan resmi, Windows 10 membutuhkan minimal storage 32GB dan kartu grafis yang mendukung DirectX 9."
+    },
+    {
+        "q": "Dalam sistem operasi, perbedaan utama antara alokasi memori single partition dan multiple partition adalah....",
+        "o": [
+            "single partition hanya dapat menjalankan satu proses pada satu waktu, sedangkan multiple partition memungkinkan beberapa proses berjalan bersamaan",
+            "single partition menggunakan memori virtual, sedangkan multiple partition tidak",
+            "multiple partition hanya digunakan pada sistem batch processing",
+            "single partition memiliki efisiensi yang lebih tinggi daripada multiple partition"
+        ],
+        "a": 0,
+        "d": "Multiple partition memungkinkan multiprogramming di mana beberapa proses berada di memori utama sekaligus."
+    },
+    {
+        "q": "Pada sistem operasi Linux, direktori yang menjadi akar dari seluruh struktur direktori dan dilambangkan dengan simbol “/” disebut...",
+        "o": [
+            "/usr",
+            "/home",
+            "/root",
+            "root directory"
+        ],
+        "a": 3,
+        "d": "Root directory (/) adalah level tertinggi dalam hierarki file sistem Linux."
+    },
+    {
+        "q": "Tujuan utama dari penjadwalan CPU dalam sistem operasi adalah untuk....",
+        "o": [
+            "memperlambat eksekusi proses agar CPU tidak terlalu sibuk",
+            "memastikan semua proses mendapatkan prioritas tertinggi",
+            "memaksimalkan penggunaan CPU dan meningkatkan kinerja sistem",
+            "menghentikan proses yang terlalu lama berjalan "
+        ],
+        "a": 2,
+        "d": "CPU Scheduling bertujuan untuk memaksimalkan utilitas CPU (CPU Utilization) dan throughput sistem."
+    },
+    {
+        "q": "Cache memory berfungsi untuk....",
+        "o": [
+            "menyimpan data secara permanen agar tidak hilang saat listrik mati",
+            "mempercepat akses data dengan menyimpan salinan data yang sering digunakan",
+            "menggantikan fungsi utama dari hard disk",
+            "memperbesar kapasitas penyimpanan komputer"
+        ],
+        "a": 1,
+        "d": "Cache menyimpan data sementara yang sering diakses agar CPU tidak perlu menunggu lama mengambil data dari RAM atau disk."
+    },
+    {
+        "q": "Struktur hierarki direktori pada sistem operasi Linux berbeda dengan Windows karena...",
+        "o": [
+            "Linux menggunakan struktur tunggal yang dimulai dari root (/), sedangkan Windows memiliki beberapa drive independen dengan akar masing-masing",
+            "Linux menggunakan struktur datar (flat structure), sedangkan Windows menggunakan struktur pohon (tree)",
+            "Windows tidak memiliki direktori sistem, sedangkan Linux menyimpannya di dalam /home",
+            "Windows tidak dapat membuat subdirektori, sedangkan Linux dapat membuat subdirektori tak terbatas"
+        ],
+        "a": 0,
+        "d": "Windows memisahkan root berdasarkan drive (C:, D:), sedangkan Linux menyatukan semuanya di bawah satu root (/). "
+    },
+    {
+        "q": "Salah satu manfaat utama dari manajemen file dan direktori yang baik dalam sistem operasi adalah...",
+        "o": [
+            "menambah kapasitas penyimpanan fisik disk secara otomatis karena tertata rapi",
+            "menghindari fragmentasi file dengan memformat ulang disk",
+            "meminimalisir risiko kehilangan data dan memudahkan pencarian file",
+            "mempercepat proses eksekusi instruksi dalam CPU saat mengelola disk"
+        ],
+        "a": 2,
+        "d": "Organisasi yang baik melalui sistem file memastikan integritas data dan kemudahan akses bagi pengguna."
+    },
+    {
+        "q": "Page fault terjadi ketika....",
+        "o": [
+            "CPU tidak dapat menemukan instruksi di dalam cache memory",
+            "halaman yang dibutuhkan tidak terdapat di memori utama",
+            "sistem operasi gagal mengalokasikan ruang memori baru untuk proses",
+            "dua proses mengakses halaman yang sama secara bersamaan"
+        ],
+        "a": 1,
+        "d": "Page fault memicu OS untuk mengambil page yang hilang dari storage sekunder (swap/paging file) ke RAM."
+    },
+    {
+        "q": "Kondisi ketika dua atau lebih proses saling menunggu sumber daya yang sedang digunakan oleh proses lain sehingga tidak ada yang dapat melanjutkan eksekusi disebut dengan....",
+        "o": [
+            "Livelock",
+            "starvation",
+            "Synchronization",
+            "deadlock"
+        ],
+        "a": 3,
+        "d": "Deadlock terjadi ketika siklus saling menunggu (circular wait) antar proses terhadap resource terjadi."
+    },
+    {
+        "q": "Perbedaan utama antara binary semaphore dan counting semaphore adalah....",
+        "o": [
+            "binary semaphore hanya dapat digunakan oleh proses yang memiliki prioritas tertinggi",
+            "binary semaphore memiliki nilai 0 atau 1, sedangkan counting semaphore dapat memiliki nilai lebih dari satu",
+            "counting semaphore hanya digunakan untuk sinkronisasi antar thread, bukan proses",
+            "counting semaphore lebih lambat dari binary semaphore karena menggunakan algoritma Peterson"
+        ],
+        "a": 1,
+        "d": "Binary semaphore sering digunakan sebagai kunci (mutex) tunggal, sedangkan counting semaphore digunakan untuk mengelola jumlah resource yang terbatas."
+    },
+    {
+        "q": "Virtual memory dalam sistem komputer adalah....",
+        "o": [
+            "teknik pengaturan ruang penyimpanan fisik tambahan yang terdapat pada hard disk",
+            "teknik yang memisahkan memori logis dan memori fisik",
+            "bagian dari cache yang digunakan untuk mempercepat proses CPU",
+            "sistem pengganti RAM dengan menggunakan register CPU"
+        ],
+        "a": 1,
+        "d": "Virtual memory memungkinkan program yang lebih besar dari kapasitas RAM fisik untuk tetap dapat dijalankan."
+    },
+    {
+        "q": "Berikut ini yang termasuk operasi dasar pada berkas dalam sistem operasi adalah....",
+        "o": [
+            "fetching, compiling dan executing",
+            "compiling, creating dan linking",
+            "scheduling, deleting dan dispatching",
+            "creating, reading, writing, dan deleting"
+        ],
+        "a": 3,
+        "d": "Ini adalah operasi standar yang disediakan oleh sistem file untuk memanipulasi data."
+    },
+    {
+        "q": "Tujuan utama dari manajemen ruang kosong (free space management) pada sistem berkas adalah...",
+        "o": [
+            "menentukan urutan berkas yang akan dieksekusi oleh CPU",
+            "melacak blok disk yang kosong agar dialokasikan untuk berkas baru",
+            "mengatur prioritas proses dalam memori utama untuk alokasi berkas baru",
+            "menghapus blok data yang tidak digunakan secara otomatis"
+        ],
+        "a": 1,
+        "d": "OS harus tahu blok mana yang tersedia di disk agar bisa menempatkan data baru tanpa menimpa data lama."
+    },
+    {
+        "q": "Dalam konteks sistem operasi, file dan direktori memiliki peran berbeda. Pernyataan berikut yang paling tepat menjelaskan perbedaan keduanya adalah....",
+        "o": [
+            "file merupakan digunakan untuk menyimpan program, sedangkan direktori hanya menyimpan gambar.",
+            "merupakan identitas data, sedangkan direktori sebagai tempat file-file diletakkan atau disimpan.",
+            "file dan direktori memiliki fungsi yang sama, yaitu menjalankan aplikasi di sistem operasi.",
+            "file hanya dapat diakses oleh sistem operasi, sedangkan direktori hanya dapat diakses oleh pengguna"
+        ],
+        "a": 1,
+        "d": "File berisi data aktual, sementara direktori adalah struktur kontainer untuk mengelompokkan file."
+    },
+    {
+        "q": "Salah satu cara tercepat untuk membuka Windows Explorer pada sistem operasi Windows adalah dengan...",
+        "o": [
+            "Mengklik kanan pada Desktop dan memilih Properties",
+            "Menekan kombinasi tombol Windows + E pada keyboard",
+            "Menjalankan perintah “winopen” melalui Command Prompt",
+            "Mengakses Control Panel kemudian memilih File Manager"
+        ],
+        "a": 1,
+        "d": "Kombinasi Win+E adalah shortcut bawaan Windows untuk File Explorer."
+    },
+    {
+        "q": "Komponen berbentuk piringan yang berfungsi sebagai media penyimpanan data pada hard disk disebut....",
+        "o": [
+            "Spindle",
+            "platter",
+            "actuator",
+            "cache"
+        ],
+        "a": 1,
+        "d": "Platter adalah piringan magnetik tempat data digital disimpan secara fisik dalam HDD."
+    },
+    {
+        "q": "Dalam pengembangan aplikasi Android, berbagai komponen digunakan untuk menangani antarmuka pengguna, interaksi, dan komunikasi antarbagian aplikasi. Manakah pernyataan berikut yang paling tepat menjelaskan fungsi Activity, Intent, Views, dan Widget ….",
+        "o": [
+            "activity hanya menangani proses background, Intent digunakan untuk menggambar UI, Views menjalankan layanan aplikasi, dan Widget menyimpan data aplikasi.",
+            "activity berfungsi menyimpan data lokal, Intent menampilkan tampilan aplikasi, Views menjalankan perintah sistem, dan Widget adalah file konfigurasi UI.",
+            "activity adalah komponen untuk mengakses database, Intent digunakan menjalankan service, Views adalah fitur animasi UI, dan Widget menjalankan proses aplikasi.",
+            "activity adalah layar antarmuka, Intent digunakan untuk berpindah antar-Activity, Views merupakan elemen UI dasar seperti tombol atau teks, dan Widget adalah elemen UI kecil yang bisa ditempatkan di home screen."
+        ],
+        "a": 3,
+        "d": "Ini adalah empat komponen fundamental dalam arsitektur aplikasi Android."
+    },
+    {
+        "q": "Peran manajemen memori utama dan manajemen memori sekunder dalam sistem operasi adalah….",
+        "o": [
+            "menyediakan akses langsung antara CPU dan perangkat penyimpanan agar proses input dan output berjalan otomatis.",
+            "menyimpan data dan program di memori utama tanpa perlu proses pemindahan dari media sekunder ke prosesor.",
+            "mengatur pemakaian perangkat input dan output agar setiap proses memperoleh akses sesuai kebutuhan sumber daya.",
+            "mengatur pembagian ruang penyimpanan sementara serta menyediakan lokasi penyimpanan permanen bagi data dan program"
+        ],
+        "a": 3,
+        "d": "Memori utama bersifat volatile (sementara) untuk eksekusi, sedangkan sekunder bersifat non-volatile (permanen)."
+    },
+    {
+        "q": "Komunikasi antar proses (interprocess communication) dalam sistem operasi dilakukan agar beberapa proses dapat saling bertukar informasi tanpa saling mengganggu. Berdasarkan konsep tersebut, cara sistem operasi mengatur komunikasi antar proses adalah….",
+        "o": [
+            "memberikan seluruh memori utama kepada satu proses agar proses lain menunggu giliran untuk berkomunikasi.",
+            "mengatur agar setiap proses dapat langsung mengakses data proses lain untuk mempercepat pertukaran informasi.",
+            "menyediakan mekanisme pertukaran pesan agar proses dapat berinteraksi dan berkoordinasi tanpa mengganggu proses lain.",
+            "menggabungkan semua proses dalam satu ruang eksekusi sehingga data antar proses dapat dipakai bersama."
+        ],
+        "a": 2,
+        "d": "IPC dilakukan melalui dua cara utama: Shared Memory atau Message Passing."
+    },
+    {
+        "q": "Seorang administrator diminta menganalisis perilaku tiga perangkat berbeda: komputer Windows, server Linux, dan smartphone Android. Ketiganya menunjukkan gejala sistem melambat ketika banyak aplikasi dijalankan. Untuk menentukan penyebabnya, ia harus menerapkan pemahaman tentang konsep manajemen proses. Berdasarkan manajemen proses pada ketiga sistem operasi, langkah analisis manakah yang paling tepat dilakukan untuk mengidentifikasi sumber perlambatan….",
+        "o": [
+            "mengecek jumlah thread dan prioritas proses melalui Task Manager (Windows), top/htop (Linux), dan Android Activity Manager untuk melihat apakah ada proses dengan CPU usage tinggi.",
+            "memeriksa kapasitas penyimpanan pada ketiga perangkat tanpa melihat proses yang berjalan.",
+            "menghapus aplikasi yang tidak digunakan tanpa memeriksa status proses aktif.",
+            "mengubah seluruh aplikasi menjadi background service agar tidak mengganggu sistem."
+        ],
+        "a": 0,
+        "d": "Langkah pertama dalam troubleshooting performa adalah memeriksa konsumsi resource oleh proses-proses aktif."
+    },
+    {
+        "q": "Sebuah laboratorium komputer menggunakan beberapa prosesor yang saling terhubung melalui jaringan lokal (LAN), sehingga prosesor-prosesor tersebut dapat berbagi penggunaan memori, perangkat I/O, dan sumber daya lainnya. Berdasarkan konsep sistem operasi, kondisi tersebut menggambarkan sistem....",
+        "o": [
+            "terdistribusi (distributed system)",
+            "terpusat (centralized system)",
+            "batch (batch processing system)",
+            "paralel (parallel system)"
+        ],
+        "a": 0,
+        "d": "Distributed system mengoordinasikan komputer-komputer mandiri untuk bekerja sama melalui jaringan."
+    },
+    {
+        "q": "Dalam arsitektur Windows 32-bit, ruang alamat memori memiliki batasan tertentu yang memengaruhi kemampuan aplikasi untuk menggunakan memori. Manakah pernyataan berikut yang paling tepat menggambarkan karakteristik utama arsitektur 32-bit dalam pengalamatan memori….",
+        "o": [
+            "Arsitektur 32-bit memiliki ruang alamat sekitar 4 GB, dan ruang tersebut dibagi antara sistem operasi dan aplikasi, sehingga aplikasi besar dapat mengalami keterbatasan memori.",
+            "Arsitektur 32-bit dapat mengakses memori fisik hingga 64 GB secara langsung tanpa mekanisme tambahan.",
+            "Arsitektur 32-bit tidak menggunakan virtual memory dan hanya bergantung pada kapasitas RAM fisik.",
+            "Arsitektur 32-bit memberi setiap aplikasi ruang alamat tak terbatas selama sistem masih menyala."
+        ],
+        "a": 0,
+        "d": "Batas teoretis 32-bit adalah $2^{32}$ byte, yang setara dengan 4 GB."
+    },
+    {
+        "q": "Ciri khas sistem operasi pada generasi ketiga adalah....",
+        "o": [
+            "menggunakan Very Large Scale Integrated Circuit (VLSI) dan konsep general purpose system",
+            "menggunakan batch system untuk mengeksekusi pekerjaan secara berurutan.",
+            "memanfaatkan tabung hampa udara sebagai komponen utama komputer.",
+            "menggunakan Personal Computer (PC) dengan antarmuka user friendly."
+        ],
+        "a": 0,
+        "d": "Generasi ketiga ditandai dengan penggunaan IC dan kemampuan menjalankan berbagai tugas (General Purpose)."
+    },
+    {
+        "q": "Berikut ini merupakan beberapa definisi tentang sistem operasi menurut para ahli. Yang bukan termasuk pengertian sistem operasi adalah....",
+        "o": [
+            "software yang mengontrol hardware, hanya berupa program biasa (seperti beberapa file pada DOS).",
+            "program yang menjadikan hardware lebih mudah untuk digunakan.",
+            "sebagai resource manager yang mengatur pengguna mengakses internet.",
+            "kumpulan program yang mengatur kerja hardware, contoh: melayani permintaan pemakai."
+        ],
+        "a": 2,
+        "d": "Sistem Operasi mengelola sumber daya lokal komputer, bukan bertindak sebagai pengelola akses internet pengguna secara spesifik."
+    },
+    {
+        "q": "Empat komponen utama yang membentuk suatu sistem komputer adalah….",
+        "o": [
+            "CPU, memori, perangkat i/o, dan sistem bus",
+            "compiler, assembler, text editor, dan database system",
+            "sistem operasi, hardware, program aplikasi, dan user",
+            "CPU, sistem operasi, program aplikasi, dan user"
+        ],
+        "a": 2,
+        "d": "Ini adalah klasifikasi dasar dalam struktur sistem komputer."
+    },
+    {
+        "q": "Fungsi utama sistem operasi sebagai interface antara user dan hardware adalah…",
+        "o": [
+            "menghubungkan aplikasi dengan perangkat keras melalui lapisan perangkat lunak seperti device driver",
+            "menjalankan langsung semua instruksi dari pengguna ke perangkat keras tanpa melalui perantara",
+            "mengatur perangkat keras agar dapat berfungsi tanpa bantuan perangkat lunak pendukung",
+            "menggantikan fungsi device driver sehingga aplikasi dapat berkomunikasi langsung dengan perangkat keras"
+        ],
+        "a": 0,
+        "d": "OS menyediakan abstraksi hardware agar user/aplikasi tidak perlu berurusan langsung dengan kerumitan sinyal elektronik."
+    },
+    {
+        "q": "Sistem operasi dengan struktur monolithic memiliki karakteristik bahwa seluruh fungsi sistem dijalankan secara terintegrasi dalam satu ruang kernel. Mekanisme dual-mode pada sistem ini berfungsi untuk….",
+        "o": [
+            "membedakan antara eksekusi instruksi yang dilakukan oleh user dan sistem operasi agar keamanan sistem tetap terjaga",
+            "memungkinkan setiap proses pengguna mengakses seluruh memori kernel untuk mempercepat eksekusi layanan.",
+            "menjalankan semua prosedur sistem operasi dalam mode pengguna agar lebih efisien dan tidak terisolasi.",
+            "mengatur pembagian tugas sistem operasi menjadi modul-modul kecil yang bekerja secara terpisah di luar kernel"
+        ],
+        "a": 0,
+        "d": "Dual-mode (User & Kernel mode) memastikan program user tidak bisa mengeksekusi instruksi berbahaya."
+    },
+    {
+        "q": "Sinkronisasi proses dalam sistem operasi diperlukan untuk memastikan bahwa dua atau lebih proses yang mengakses data yang sama tidak menyebabkan konflik. Tujuan utama sinkronisasi proses adalah untuk menjaga ....",
+        "o": [
+            "kecepatan proses berjalan lebih tinggi daripada proses lain",
+            "konsistensi dan integritas data selama proses berjalan secara bersamaan",
+            "agar setiap proses selalu mendapatkan akses CPU tanpa henti",
+            "penggunaan memori menjadi lebih besar agar proses lebih aman"
+        ],
+        "a": 1,
+        "d": "Tanpa sinkronisasi, kondisi race condition dapat merusak integritas data yang digunakan bersama."
+    },
+    {
+        "q": "Salah satu manfaat utama dari multithreading dalam sistem operasi adalah ....",
+        "o": [
+            "meningkatkan waktu respons dan pemanfaatan CPU karena beberapa thread dapat berjalan secara bersamaan",
+            "membuat setiap thread memiliki ruang memori terpisah dari proses induknya",
+            "menjamin bahwa setiap thread selesai tanpa mengalami interupsi",
+            "mengurangi kebutuhan penggunaan CPU karena proses hanya dijalankan satu per satu"
+        ],
+        "a": 0,
+        "d": "Multithreading memungkinkan aplikasi tetap responsif meskipun sebagian tugasnya sedang melakukan operasi berat."
+    },
+    {
+        "q": "Yang dimaksud dengan alokasi file dalam sistem berkas adalah...",
+        "o": [
+            "proses penentuan lokasi file di memori utama agar dapat diakses oleh GPU",
+            "cara mengatur ruang disk yang digunakan untuk menyimpan file",
+            "proses menghubungkan file dengan direktori dalam struktur hierarki",
+            "teknik mengatur hak akses pengguna terhadap file"
+        ],
+        "a": 1,
+        "d": "Alokasi file menentukan bagaimana blok-blok disk diberikan kepada suatu file (Contiguous, Linked, atau Indexed)."
+    },
+    {
+        "q": "Pada model hubungan antara user thread dan kernel thread, terdapat model many-to-one, one-to-one, dan many-to-many. Model many-to-one memiliki karakteristik bahwa",
+        "o": [
+            "satu user thread dipetakan ke banyak kernel thread",
+            "banyak user thread dipetakan ke satu kernel thread",
+            "setiap user thread memiliki kernel thread masing-masing",
+            "user thread tidak memerlukan kernel thread untuk berjalan"
+        ],
+        "a": 1,
+        "d": "Model many-to-one memetakan banyak user thread ke satu kernel thread saja, sehingga tidak bisa berjalan paralel di sistem multiprosesor."
+    },
+    {
+        "q": "Efisiensi dalam penjadwalan disk terutama dipengaruhi oleh tiga komponen utama, yaitu...",
+        "o": [
+            "seek time, rotational delay, dan transfer rate",
+            "seek time, boot time, dan swap time",
+            "read time, write time, dan execute time",
+            "access time, buffer size, dan cache hit ratio"
+        ],
+        "a": 0,
+        "d": "Tiga komponen ini menentukan total waktu akses data pada media penyimpanan disk magnetik."
+    },
+    {
+        "q": "Pernyataan berikut yang benar mengenai konsep mesin virtual adalah …",
+        "o": [
+            "mesin virtual menggabungkan semua perangkat keras menjadi satu proses besar",
+            "mesin virtual memungkinkan satu perangkat keras menjalankan beberapa sistem operasi secara bersamaan",
+            "mesin virtual ditujukan untuk mempercepat proses kernel agar lebih efisien",
+            "mesin virtual hanya bekerja pada sistem operasi berbasis UNIX"
+        ],
+        "a": 1,
+        "d": "Virtual Machine (VM) mengisolasi sistem operasi tamu sehingga bisa berjalan di atas satu hardware fisik secara paralel."
+    },
+    {
+        "q": "Microsoft Azure merupakan salah satu platform cloud terkemuka yang digunakan dalam pengembangan dan pengelolaan layanan digital. Manakah pernyataan berikut yang paling tepat menggambarkan fungsi utama Microsoft Azure….",
+        "o": [
+            "Platform yang hanya menyediakan layanan penyimpanan file untuk sistem operasi Windows.",
+            "Platform cloud yang menyediakan berbagai layanan cloud computing dan sebuah portal internet untuk mengaksesa dan mamanajemen sumber daya yang disediakan Microsoft",
+            "Aplikasi desktop Windows untuk meningkatkan kecepatan prosesor komputer.",
+            "Sistem operasi baru yang menggantikan Windows dan Linux di lingkungan server"
+        ],
+        "a": 1,
+        "d": "Azure adalah layanan cloud publik milik Microsoft yang menyediakan IaaS, PaaS, dan SaaS."
+    },
+    {
+        "q": "Pada siklus hidup proses, suatu proses berpindah dari Running ke Waiting/Blocked jika…",
+        "o": [
+            "proses selesai dieksekusi oleh CPU",
+            "terjadi permintaan I/O atau proses menunggu suatu event",
+            "proses siap untuk diproses oleh CPU",
+            "proses baru saja dibuat oleh sistem operasi"
+        ],
+        "a": 1,
+        "d": "Proses masuk ke status waiting jika membutuhkan sumber daya luar (I/O) sebelum bisa melanjutkan eksekusi."
+    },
+    {
+        "q": "Context switching terjadi ketika CPU menghentikan sementara proses yang sedang berjalan, menyimpan status proses tersebut ke dalam PCB, kemudian memuat proses lain agar dapat ....",
+        "o": [
+            "dihapus dari sistem dan tidak dilanjutkan lagi",
+            "melanjutkan eksekusi dari titik terakhir proses sebelumnya",
+            "dikompresi ukurannya agar lebih ringan",
+            "dipindahkan ke penyimpanan eksternal untuk disimpan sementara"
+        ],
+        "a": 1,
+        "d": "PCB memastikan snapshot status CPU proses lama disimpan agar tidak kehilangan progres saat beralih proses."
+    },
+    {
+        "q": "Segmentasi dalam sistem operasi adalah teknik manajemen memori yang....",
+        "o": [
+            "membagi memori menjadi blok-blok berukuran tetap",
+            "mendukung cara pandang programmer terhadap memori",
+            "menyimpan semua proses dalam satu area memori utama",
+            "menggabungkan beberapa partisi menjadi satu area memori besar"
+        ],
+        "a": 1,
+        "d": "Segmentasi membagi memori menjadi segmen logis (seperti segmen kode, data, stack) yang sesuai dengan struktur program."
+    },
+    {
+        "q": "Alokasi memori dengan ukuran tetap untuk setiap partisi disebut....",
+        "o": [
+            "fixed partition",
+            "dynamic partition",
+            "variable allocation",
+            "swapping memory"
+        ],
+        "a": 0,
+        "d": "Fixed partition membagi RAM menjadi beberapa slot berukuran tetap, yang dapat memicu fragmentasi internal."
+    },
+    {
+        "q": "Perintah yang digunakan untuk membuat file kosong baru di sistem operasi Linux adalah...",
+        "o": [
+            "mkdir",
+            "rm",
+            "touch",
+            "mv"
+        ],
+        "a": 2,
+        "d": "Perintah 'touch' digunakan untuk membuat file baru atau memperbarui timestamp file yang sudah ada."
+    },
+    {
+        "q": "Penjadwalan CPU yang maksimum diperoleh melalui....",
+        "o": [
+            "multiprocessing",
+            "multiprogramming",
+            "multiprocess",
+            "multitasking"
+        ],
+        "a": 1,
+        "d": "Multiprogramming memastikan selalu ada satu proses yang siap menggunakan CPU saat proses lain sedang menunggu I/O."
+    },
+    {
+        "q": "Pengertian cache memory yang tepat adalah....",
+        "o": [
+            "memori utama yang digunakan untuk menjalankan sistem operasi",
+            "memori tambahan yang menyimpan data sementara untuk mempercepat akses CPU",
+            "media penyimpanan eksternal untuk backup data",
+            "bagian dari memori sekunder yang menyimpan file pengguna"
+        ],
+        "a": 1,
+        "d": "Cache bersifat sangat cepat dan terletak di dekat prosesor untuk menyimpan salinan data RAM."
+    },
+    {
+        "q": "Perbedaan mendasar antara konsep sistem file di Windows dan Linux adalah...",
+        "o": [
+            "Windows menggunakan struktur berbasis root (/) sedangkan Linux berbasis drive-letter (C:, D:, E:)",
+            "Windows menggunakan berbasis drive-letter (C:, D:, E:) sedangkan Linux struktur berbasis root (/)",
+            "Keduanya menggunakan struktur direktori yang sama tetapi berbeda nama ekstensi file",
+            "Linux hanya dapat menggunakan satu partisi, sedangkan Windows dapat menggunakan banyak partisi"
+        ],
+        "a": 1,
+        "d": "Windows mengorganisir file berdasarkan drive (C:, D:), sedangkan Linux menyatukan semua partisi di bawah satu hierarki root (/). "
+    },
+    {
+        "q": "Manajemen file dan direktori dalam sistem operasi bertujuan utama untuk...",
+        "o": [
+            "mengatur cara proses dieksekusi dalam CPU secara berurutan",
+            "mengatur file serta direktori di dalam media penyimpanan",
+            "mengelola penggunaan memori utama oleh aplikasi yang sedang berjalan",
+            "mengatur komunikasi antarperangkat keras melalui driver"
+        ],
+        "a": 1,
+        "d": "Fokus utama sistem file adalah abstraksi penyimpanan fisik menjadi struktur logis yang mudah dikelola pengguna."
+    },
+    {
+        "q": "Page fault dapat diketahui dari….",
+        "o": [
+            "CPU tidak dapat menemukan instruksi di dalam cache memory",
+            "Penggunaan skema bit valid-tidak valid",
+            "sistem operasi gagal mengalokasikan ruang memori baru untuk proses",
+            "dua proses mengakses halaman yang sama secara bersamaan"
+        ],
+        "a": 1,
+        "d": "Bit 'invalid' pada page table menandakan bahwa halaman yang diminta tidak ada di RAM (berada di disk)."
+    },
+    {
+        "q": "Keadaan di mana suatu proses tidak pernah mendapatkan sumber daya yang dibutuhkan karena selalu didahului oleh proses lain disebut dengan....",
+        "o": [
+            "deadlock",
+            "starvation",
+            "race condition",
+            "mutual exclusion"
+        ],
+        "a": 1,
+        "d": "Starvation (kelaparan) sering terjadi pada algoritma penjadwalan berbasis prioritas tinggi yang terus-menerus datang."
+    },
+    {
+        "q": "semaphore dalam sistem operasi digunakan untuk ....",
+        "o": [
+            "menghapus proses yang sedang menggunakan sumber daya",
+            "mengatur akses ke sumber daya bersama agar tidak terjadi race condition",
+            "menggandakan jumlah thread agar proses lebih cepat",
+            "menentukan urutan scheduling proses pada CPU"
+        ],
+        "a": 1,
+        "d": "Semaphore adalah alat sinkronisasi berupa variabel integer untuk mengontrol akses konkuren ke shared resource."
+    },
+    {
+        "q": "Konsep virtual memory pertama kali diperkenalkan oleh....",
+        "o": [
+            "Bill Gates",
+            "Alan Turing",
+            "John Fotheringham",
+            "Charles Babbage"
+        ],
+        "a": 2,
+        "d": "Konsep ini diusulkan oleh John Fotheringham sekitar tahun 1961 untuk sistem komputer Atlas."
+    },
+    {
+        "q": "Pada teknik bit vector (bitmap) dalam pengelolaan ruang kosong, setiap blok disk direpresentasikan oleh...",
+        "o": [
+            "sebuah pointer yang menunjuk blok kosong berikutnya untuk digunakan",
+            "sebuah byte yang menyimpan alamat blok disk",
+            "sebuah bit yang menunjukkan blok kosong atau telah digunakan",
+            "sebuah tabel yang menyimpan nama dan lokasi direktori"
+        ],
+        "a": 2,
+        "d": "0 biasanya berarti blok terisi, dan 1 berarti blok kosong (atau sebaliknya tergantung implementasi)."
+    },
+    {
+        "q": "Dalam sistem operasi, berkas (file) didefinisikan sebagai....",
+        "o": [
+            "kumpulan data atau informasi yang disimpan di memori utama secara sementara",
+            "kumpulan data yang saling berhubungan dan diberi nama pada perangkat penyimpanan",
+            "struktur data yang hanya digunakan oleh sistem operasi untuk proses booting",
+            "area memori sementara untuk proses yang sedang berjalan"
+        ],
+        "a": 1,
+        "d": "File adalah unit penyimpanan logis terkecil yang diabstraksikan oleh sistem operasi."
+    },
+    {
+        "q": "Berikut ini yang merupakan perbedaan utama antara regular file, directory file, and special file adalah...",
+        "o": [
+            "Regular file berisi data, directory file menyimpan informasi daftar file, dan special file merepresentasikan perangkat I/o.",
+            "Regular file menyimpan file sistem, directory file menyimpan aplikasi, dan special file menyimpan file multimedia.",
+            "Regular file hanya dapat dibaca, directory file hanya dapat ditulis, dan special file tidak dapat diakses.",
+            "Regular file digunakan untuk jaringan, directory file untuk memori utama, dan special file untuk penyimpanan sekunder."
+        ],
+        "a": 0,
+        "d": "Special file (khususnya di UNIX/Linux) memungkinkan OS memperlakukan perangkat keras seperti file biasa."
+    },
+    {
+        "q": "Dalam sistem operasi Windows, operasi delete file secara permanen tanpa melewati Recycle Bin dapat dilakukan dengan cara...",
+        "o": [
+            "Menekan tombol Delete pada file yang dipilih",
+            "Menekan tombol Ctrl + Delete",
+            "Menekan kombinasi tombol Shift + Delete",
+            "Menghapus file melalui menu Properties"
+        ],
+        "a": 2,
+        "d": "Shift + Delete akan menghapus entri file langsung dari file system tanpa memindahkannya ke folder penampungan."
+    },
+    {
+        "q": "Dalam struktur fisik hard disk, kumpulan track yang sejajar secara vertikal pada beberapa platter disebut....",
+        "o": [
+            "sector",
+            "cluster",
+            "cylinder",
+            "block"
+        ],
+        "a": 2,
+        "d": "Cylinder mempermudah penulisan data besar karena head tidak perlu bergerak maju-mundur antar track. "
+    },
+    {
+        "q": "Dalam pengembangan aplikasi Android, Google menyediakan berbagai Google APIs untuk menambah kemampuan aplikasi tanpa perlu membangun fitur dari awal. Manakah pernyataan berikut yang paling tepat menggambarkan fungsi utama Google APIs….",
+        "o": [
+            "Google APIs menyediakan layanan seperti Maps, Location, Authentication, dan Cloud Messaging yang memungkinkan aplikasi berintegrasi dengan layanan Google secara mudah dan aman.",
+            "Google APIs berfungsi menggantikan library bawaan Android sehingga aplikasi tidak perlu menggunakan framework Android.",
+            "Google APIs hanya menyediakan widget tampilan seperti tombol, gambar, dan layout untuk membangun UI aplikasi.",
+            "Google APIs digunakan khusus untuk mengoptimalkan performa hardware seperti CPU dan RAM, tanpa menyediakan akses layanan internet."
+        ],
+        "a": 0,
+        "d": "Google APIs (melalui Google Play Services) memberikan fungsionalitas tingkat tinggi yang terintegrasi dengan ekosistem Google."
+    },
+    {
+        "q": "Dalam sistem operasi, fungsi utama manajemen proses adalah....",
+        "o": [
+            "mengelola pelaksanaan, penundaan, dan penghentian proses pada sistem komputer.",
+            "mengatur seluruh aktivitas perangkat keras agar dapat bekerja secara paralel.",
+            "menyediakan mekanisme untuk mengatur komunikasi antara pengguna dan sistem file.",
+            "mengontrol penggunaan perangkat penyimpanan agar tidak terjadi fragmentasi data."
+        ],
+        "a": 0,
+        "d": "Manajemen proses mencakup siklus hidup proses dari 'New' hingga 'Terminated'."
+    },
+    {
+        "q": "Dalam sistem operasi, pengaturan I/O yang dilakukan dengan baik akan memengaruhi performa sistem secara keseluruhan. Fungsi manajemen I/O yang paling berperan dalam meningkatkan efisiensi kerja CPU adalah....",
+        "o": [
+            "scheduling, karena setiap perangkat diberi giliran penggunaan I/O secara bergantian agar tidak terjadi konflik akses.",
+            "spooling, karena pekerjaan disimpan terlebih dahulu dalam antrian sebelum dikirim ke perangkat yang memerlukannya.",
+            "buffering, karena memungkinkan proses penyimpanan sementara data sehingga CPU tidak perlu menunggu operasi I/O selesai.",
+            "driver management, karena sistem operasi menyediakan pengendali perangkat keras agar operasi dapat dilakukan dengan benar"
+        ],
+        "a": 2,
+        "d": "Buffering mengatasi perbedaan kecepatan antara CPU yang sangat cepat dan perangkat I/O yang lambat."
+    },
+    {
+        "q": "Seorang teknisi harus menganalisis penyebab sebuah PC Windows sering mengalami freeze saat menjalankan beberapa aplikasi sekaligus. Untuk melakukan diagnosis yang tepat, ia perlu memahami cara kerja Task Manager dalam memantau proses dan sumber daya sistem. Manakah langkah analisis yang paling tepat sesuai fungsi Task Manager….",
+        "o": [
+            "Membuka File Explorer untuk melihat ukuran aplikasi, tanpa melihat proses yang sedang berjalan di Task Manager.",
+            "Menghapus beberapa aplikasi melalui Control Panel agar sistem lebih ringan tanpa mengecek penggunaan sumber daya.",
+            "Menggunakan Task Manager untuk memantau penggunaan CPU, Memory, Disk, dan Network pada tab Processes, lalu mengidentifikasi proses yang menggunakan sumber daya berlebihan.",
+            "Mengubah tema Windows menjadi mode ringan tanpa memeriksa aktivitas proses terlebih dahulu"
+        ],
+        "a": 2,
+        "d": "Task Manager memberikan data real-time mengenai konsumsi resource per proses untuk identifikasi bottleneck."
+    },
+    {
+        "q": "Dalam sebuah organisasi, setiap komputer memiliki prosesor dan memori sendiri, namun tetap saling terhubung melalui jaringan untuk berbagi sumber daya, meningkatkan komputasi, dan menjaga keandalan sistem. Sistem operasi yang digunakan pada kondisi tersebut adalah….",
+        "o": [
+            "sistem operasi jaringan yang berfungsi untuk menghubungkan komputer dengan server pusat secara langsung.",
+            "sistem operasi terdistribusi dimana prosesor saling berkomunikasi, berbagi sumber daya antar komputer dalam satu sistem.",
+            "sistem operasi tunggal yang menjalankan satu prosesor utama dengan semua perangkat keras dikendalikan secara lokal.",
+            "sistem operasi paralel yang menggunakan satu memori bersama dan memproses tugas secara bergantian pada satu CPU"
+        ],
+        "a": 1,
+        "d": "Sistem terdistribusi menciptakan ilusi satu sistem tunggal dari kumpulan komputer otonom."
+    },
+    {
+        "q": "Seorang teknisi menemukan bahwa PC Windows sering lambat ketika membuka aplikasi berat. Untuk menjelaskan penyebabnya kepada pengguna, ia harus menerapkan konsep manajemen memori Windows, termasuk working set, virtual memory, dan paging file. Penjelasan mana yang paling tepat menggambarkan bagaimana Windows mengelola memori dan mengapa hal tersebut dapat memengaruhi kinerja….",
+        "o": [
+            "Windows hanya menggunakan RAM fisik dan tidak pernah memakai virtual memory, sehingga aplikasi berat langsung menyebabkan error.",
+            "Windows mengalokasikan memori ke setiap proses melalui working set, dan ketika RAM penuh, sistem memindahkan sebagian data ke paging file (virtual memory), sehingga kinerja dapat menurun jika penggunaan memori sangat tinggi.",
+            "Windows menjalankan semua aplikasi langsung dari hard disk tanpa menggunakan RAM, sehingga kecepatan aplikasi tidak dipengaruhi oleh memori.",
+            "Windows memblokir aplikasi berat secara otomatis agar tidak mengganggu sistem, sehingga tidak terkait dengan manajemen memori."
+        ],
+        "a": 1,
+        "d": "Proses perpindahan data dari RAM ke disk (paging out) jauh lebih lambat daripada akses RAM murni."
+    },
+    {
+        "q": "Prinsip kerja dari sistem multiprogramming adalah….",
+        "o": [
+            "menjalankan beberapa proses yang tersimpan dalam memori utama dengan pengaturan waktu eksekusi bergantian oleh CPU",
+            "mengalokasikan setiap proses ke prosesor yang berbeda agar semua tugas selesai dalam waktu bersamaan.",
+            "menyimpan satu proses di memori utama dan menunggu proses tersebut selesai sebelum memuat proses lainnya.",
+            "menjalankan seluruh proses secara paralel dengan membagi sumber daya ke semua program secara bersamaan."
+        ],
+        "a": 0,
+        "d": "Multiprogramming memaksimalkan utilitas CPU dengan menjaga agar CPU selalu memiliki tugas untuk dijalankan."
+    },
+    {
+        "q": "Fungsi sistem operasi sebagai resource manager adalah....",
+        "o": [
+            "membatasi pengguna agar tidak menjalankan banyak program.",
+            "mengalokasikan prosesor, memori, dan perangkat I/O sesuai kebutuhan program.",
+            "menyimpan semua instruksi sistem di penyimpanan sekunder.",
+            "menjalankan perintah pengguna secara langsung ke perangkat keras"
+        ],
+        "a": 1,
+        "d": "Sebagai pengelola sumber daya, OS harus adil dan efisien dalam membagi hardware ke berbagai aplikasi."
+    },
+    {
+        "q": "Sebuah ponsel Android mulai terasa lambat, aplikasi sering menutup sendiri, dan notifikasi muncul bahwa ruang penyimpanan hampir habis. Pengguna ingin memperbaiki performa perangkat tanpa menghapus file penting seperti foto atau dokumen. Ia mengetahui ada fitur Cleaner, tetapi tidak memahami fungsi utamanya. Berdasarkan fungsi Cleaner di Android, tindakan manakah yang paling tepat untuk memperbaiki masalah tersebut….",
+        "o": [
+            "menggunakan Cleaner untuk menghapus file sampah, cache aplikasi, dan sisa- sisa instalasi yang tidak dibutuhkan sehingga ruang penyimpanan longgar dan performa meningkat.",
+            "menggunakan Cleaner untuk memindahkan semua file ke kartu SD tanpa melihat kategorinya.",
+            "menggunakan Cleaner untuk menghapus aplikasi sistem bawaan agar penyimpanan bertambah.",
+            "menggunakan Cleaner untuk melakukan factory reset agar seluruh penyimpanan kembali kosong"
+        ],
+        "a": 0,
+        "d": "Menghapus cache dan file temporary membebaskan ruang penyimpanan dan mengurangi beban indexing sistem."
+    },
+    {
+        "q": "Salah satu kelebihan sistem operasi dengan pendekatan berlapis (layered system) dalam hal modularitas dan keamanan adalah ....",
+        "o": [
+            "semua lapisan dirancang agar dapat saling berkomunikasi langsung tanpa batasan, sehingga proses berjalan lebih cepat dan fleksibel.",
+            "setiap lapisan berfungsi untuk menggabungkan seluruh komponen sistem agar lebih efisien dalam mengakses perangkat keras.",
+            "setiap lapisan bekerja secara mandiri, hanya berinteraksi dengan lapisan di bawahnya, sehingga kesalahan dapat diisolasi dengan mudah.",
+            "semua lapisan ditempatkan pada satu ruang sistem operasi agar setiap fungsi dapat digunakan secara bersamaan oleh seluruh modul."
+        ],
+        "a": 2,
+        "d": "Struktur berlapis memudahkan debugging karena setiap lapisan hanya bergantung pada layanan lapisan di bawahnya. "
+    },
+    {
+        "q": "Berdasarkan struktur sistem UNIX, sistem operasi ini pada dasarnya terdiri atas dua bagian utama, yaitu kernel dan program sistem. Fungsi utama kernel dalam struktur tersebut adalah….",
+        "o": [
+            "menyediakan antarmuka dan perintah bagi pengguna untuk menjalankan aplikasi dan program",
+            "mengelola sumber daya sistem seperti memori, CPU, dan perangkat I/O melalui layanan system call",
+            "menyimpan file dan direktori pengguna agar dapat diakses dengan cepat dan efisien",
+            "menghubungkan program aplikasi dengan pustaka sistem yang digunakan untuk kompilasi"
+        ],
+        "a": 1,
+        "d": "Kernel adalah inti OS yang berinteraksi langsung dengan hardware."
+    },
+    {
+        "q": "Ketika dua proses melakukan update pada variabel yang sama secara bersamaan tanpa mekanisme sinkronisasi, kondisi yang dapat terjadi adalah ....",
+        "o": [
+            "starvation",
+            "race condition",
+            "context switching",
+            "multithreading"
+        ],
+        "a": 1,
+        "d": "Race condition menyebabkan hasil akhir data menjadi tidak konsisten tergantung pada urutan eksekusi proses."
+    },
+    {
+        "q": "Salah satu keunggulan utama dari metode contiguous allocation dalam sistem berkas adalah...",
+        "o": [
+            "tidak mengalami fragmentasi eksternal dan mudah dikembangkan",
+            "memungkinkan file tumbuh dinamis tanpa batasan ruang",
+            "waktu akses yang cepat karena blok file tersimpan berdekatan",
+            "tidak membutuhkan perhitungan alamat blok pada saat akses langsung"
+        ],
+        "a": 2,
+        "d": "Karena blok data terletak berdampingan secara fisik, pergerakan head disk (seek time) menjadi minimal."
+    },
+    {
+        "q": "Pada multithreading, implicit threading membantu mengurangi beban programmer karena ....",
+        "o": [
+            "programmer harus mengatur sinkronisasi thread secara manual",
+            "sistem atau library yang menangani pembentukan dan pengelolaan thread",
+            "semua thread dijalankan secara sekuensial tanpa paralelisme",
+            "thread tidak perlu lagi menggunakan sinkronisasi antar proses"
+        ],
+        "a": 1,
+        "d": "Contoh implicit threading adalah OpenMP atau Grand Central Dispatch (GCD) milik Apple."
+    },
+    {
+        "q": "Thread adalah unit terkecil dalam proses yang dapat dijadwalkan oleh sistem operasi. Salah satu kelebihan penggunaan thread dibandingkan proses adalah ....",
+        "o": [
+            "thread selalu berjalan pada prosesor yang berbeda secara fisik",
+            "thread memiliki ruang memori yang benar-benar terpisah dengan proses induknya",
+            "thread dapat berbagi memori dan resource dalam satu proses sehingga lebih efisien",
+            "thread hanya dapat dijalankan jika proses induknya selesai terlebih dahulu"
+        ],
+        "a": 2,
+        "d": "Thread sharing memori membuat komunikasi antar-thread jauh lebih cepat daripada antar-proses (IPC)."
+    },
+    {
+        "q": "Tujuan utama penjadwalan disk dalam sistem operasi adalah...",
+        "o": [
+            "menentukan urutan proses yang akan dieksekusi oleh CPU secara bergantian",
+            "mengatur prioritas proses agar CPU tidak menganggur",
+            "mengoptimalkan pergerakan head disk agar waktu akses menjadi efisien",
+            "menentukan ukuran sektor dan jumlah silinder dalam media penyimpanan"
+        ],
+        "a": 2,
+        "d": "Algoritma seperti FCFS, SSTF, atau SCAN digunakan untuk mengurangi total seek time."
+    },
+    {
+        "q": "Dalam desain sistem operasi, pemisahan antara kebijakan (policy) dan mekanisme (mechanism) dilakukan karena….",
+        "o": [
+            "setiap perubahan kebijakan tidak boleh menyebabkan perubahan mekanisme",
+            "mekanisme harus berubah setiap kali kebijakan berubah",
+            "kebijakan digunakan untuk menentukan cara sistem melakukan tindakan teknis",
+            "pemisahan ini diperlukan untuk menggabungkan seluruh fungsi OS ke dalam satu modul"
+        ],
+        "a": 0,
+        "d": "Pemisahan ini mendukung fleksibilitas; kebijakan (apa yang dilakukan) bisa diubah tanpa merombak mekanisme (bagaimana melakukannya)."
+    },
+    {
+        "q": "Dalam perkembangan sistem operasi modern, cloud computing menjadi salah satu konsep yang banyak diterapkan dalam berbagai layanan. Manakah pernyataan berikut yang paling tepat menjelaskan pengertian cloud computing beserta manfaatnya dalam konteks sistem operasi….",
+        "o": [
+            "cloud computing adalah metode untuk mempercepat prosesor komputer, sehingga sistem operasi dapat berjalan lebih cepat tanpa memerlukan internet.",
+            "cloud computing adalah layanan komputasi melalui internet yang memungkinkan sistem operasi mengakses penyimpanan, aplikasi, dan proses secara remote sehingga meningkatkan fleksibilitas dan efisiensi penggunaan sumber daya.",
+            "cloud computing adalah teknologi penyimpanan lokal yang terintegrasi dengan sistem operasi untuk mengurangi penggunaan memori fisik.",
+            "cloud computing adalah fitur sistem operasi yang hanya berfungsi untuk melakukan backup otomatis tanpa interaksi dengan server eksternal."
+        ],
+        "a": 1,
+        "d": "Cloud computing mengandalkan konektivitas internet untuk menyediakan resource on-demand."
+    },
+    {
+        "q": "Seorang administrator baru diminta memahami fungsi beberapa direktori utama Linux agar dapat melakukan konfigurasi sistem dengan benar. Manakah pernyataan berikut yang paling tepat menggambarkan fungsi direktori /root, /home, /etc, /usr, dan /var….",
+        "o": [
+            "/root menyimpan file konfigurasi sistem, /home untuk log sistem, /etc untuk akun pengguna, /usr untuk file sementara, dan /var untuk program aplikasi.",
+            "/root adalah direktori home untuk user root, /home untuk direktori pengguna biasa, /etc untuk file konfigurasi sistem, /usr untuk aplikasi dan library, dan /var untuk data yang sering berubah seperti log.",
+            "/root adalah direktori tempat aplikasi diinstal, /home untuk kernel, /etc untuk data sementara, /usr untuk proses aktif, and /var untuk driver perangkat.",
+            "Semua direktori tersebut hanya digunakan untuk menyimpan file sementara dan tidak memiliki perbedaan fungsi."
+        ],
+        "a": 1,
+        "d": "Ini sesuai dengan standar FHS (Filesystem Hierarchy Standard) di Linux."
+    },
+    {
+        "q": "Pernyataan yang benar mengenai pengertian proses dalam sistem operasi adalah …",
+        "o": [
+            "Proses adalah file program yang tersimpan di storage tanpa memerlukan sumber daya system",
+            "Proses adalah program yang sedang dieksekusi dan membutuhkan sumber daya seperti CPU, memori, dan I/O",
+            "Proses adalah kumpulan data yang tidak berhubungan dengan eksekusi program",
+            "Proses hanya merujuk pada program yang belum dieksekusi"
+        ],
+        "a": 1,
+        "d": "Proses didefinisikan sebagai entitas aktif (program in execution)."
+    },
+    {
+        "q": "Process Control Block (PCB) merupakan struktur data pada sistem operasi yang digunakan untuk menyimpan informasi penting mengenai suatu proses. Informasi yang disimpan di dalam PCB meliputi state proses, program counter, dan register CPU. Tujuan utama PCB adalah untuk ....",
+        "o": [
+            "menyimpan seluruh instruksi program secara permanen",
+            "menyimpan informasi proses sehingga dapat dikelola oleh sistem operasi",
+            "menyimpan file yang sedang digunakan oleh pengguna",
+            "menjalankan semua proses secara bersamaan tanpa interupsi"
+        ],
+        "a": 1,
+        "d": "PCB adalah ID card bagi setiap proses di mata sistem operasi."
+    },
+    {
+        "q": "Paging merupakan teknik manajemen memori yang....",
+        "o": [
+            "membagi memori menjadi segmen logis berdasarkan kebutuhan program",
+            "membagi memori menjadi blok-blok kecil berukuran tetap yang disebut frame",
+            "menyimpan seluruh proses dalam cache untuk mempercepat eksekusi",
+            "menukar isi memori utama dengan memori sekunder secara berkala"
+        ],
+        "a": 1,
+        "d": "Paging memetakan page (logis) ke frame (fisik) untuk mendukung memori non-contiguous."
+    },
+    {
+        "q": "Saat seorang teknisi hendak menginstal Windows 10 pada sebuah komputer lama, ia harus memastikan bahwa perangkat tersebut memenuhi persyaratan minimum. Dari opsi berikut, manakah kombinasi spesifikasi minimum yang diperlukan agar Windows 10 dapat terpasang dengan benar….",
+        "o": [
+            "prosesor 1 GHz, RAM 2 GB, Storage 16 GB",
+            "prosesor 2 GHz, RAM 4 GB, Storage 32 GB, GPU mendukung DirectX 10",
+            "prosesor 1 GHz, RAM 2 GB, Storage 32 GB, GPU mendukung DirectX 9",
+            "prosesor 1.5 GHz, RAM 2 GB, Storage 64 GB, GPU mendukung DirectX 11"
+        ],
+        "a": 2,
+        "d": "Persyaratan minimum resmi Microsoft meliputi CPU 1GHz, RAM 2GB (untuk 64-bit), dan Storage 32GB."
+    },
+    {
+        "q": "Dalam sistem operasi, perbedaan utama antara alokasi memori single partition dan multiple partition adalah....",
+        "o": [
+            "single partition hanya dapat menjalankan satu proses pada satu waktu, sedangkan multiple partition memungkinkan beberapa proses berjalan bersamaan",
+            "single partition menggunakan memori virtual, sedangkan multiple partition tidak",
+            "multiple partition hanya digunakan pada sistem batch processing",
+            "single partition memiliki efisiensi yang lebih tinggi daripada multiple partition"
+        ],
+        "a": 0,
+        "d": "Single partition sangat terbatas karena hanya satu tugas yang bisa menempati RAM selain OS."
+    },
+    {
+        "q": "Pada sistem operasi Linux, direktori yang menjadi akar dari seluruh struktur direktori dan dilambangkan dengan simbol “/” disebut...",
+        "o": [
+            "/usr",
+            "/home",
+            "/root",
+            "root directory"
+        ],
+        "a": 3,
+        "d": "Simbol '/' adalah titik awal hierarki; jangan tertukar dengan '/root' yang merupakan home folder user administrator."
+    },
+    {
+        "q": "Tujuan utama dari penjadwalan CPU dalam sistem operasi adalah untuk....",
+        "o": [
+            "memperlambat eksekusi proses agar CPU tidak terlalu sibuk",
+            "memastikan semua proses mendapatkan prioritas tertinggi",
+            "memaksimalkan penggunaan CPU dan meningkatkan kinerja sistem",
+            "menghentikan proses yang terlalu lama berjalan"
+        ],
+        "a": 2,
+        "d": "Penjadwalan yang baik meminimalkan idle time pada CPU."
+    },
+    {
+        "q": "Cache memory berfungsi untuk....",
+        "o": [
+            "menyimpan data secara permanen agar tidak hilang saat listrik mati",
+            "mempercepat akses data dengan menyimpan salinan data yang sering digunakan",
+            "menggantikan fungsi utama dari hard disk",
+            "memperbesar kapasitas penyimpanan komputer"
+        ],
+        "a": 1,
+        "d": "Cache bekerja berdasarkan prinsip lokalisasi referensi (Temporal & Spatial Locality)."
+    },
+    {
+        "q": "Struktur hierarki direktori pada sistem operasi Linux berbeda dengan Windows karena...",
+        "o": [
+            "Linux menggunakan struktur tunggal yang dimulai dari root (/), sedangkan Windows memiliki beberapa drive independen dengan akar masing-masing",
+            "Linux menggunakan struktur datar (flat structure), sedangkan Windows menggunakan struktur pohon (tree)",
+            "Windows tidak memiliki direktori sistem, sedangkan Linux menyimpannya di dalam /home",
+            "Windows tidak dapat membuat subdirektori, sedangkan Linux dapat membuat subdirektori tak terbatas"
+        ],
+        "a": 0,
+        "d": "Di Linux, device eksternal di-mount ke dalam direktori di bawah '/', bukan diberi huruf drive terpisah."
+    },
+    {
+        "q": "Salah satu manfaat utama dari manajemen file dan direktori yang baik dalam sistem operasi adalah...",
+        "o": [
+            "menambah kapasitas penyimpanan fisik disk secara otomatis karena tertata rapi",
+            "menghindari fragmentasi file dengan memformat ulang disk",
+            "meminimalisir risiko kehilangan data dan memudahkan pencarian file",
+            "mempercepat proses eksekusi instruksi dalam CPU saat mengelola disk"
+        ],
+        "a": 2,
+        "d": "Sistem file yang terstruktur memastikan user dapat menemukan data dengan cepat melalui metadata/index."
+    },
+    {
+        "q": "Page fault terjadi ketika....",
+        "o": [
+            "CPU tidak dapat menemukan instruksi di dalam cache memory",
+            "halaman yang dibutuhkan tidak terdapat di memori utama",
+            "sistem operasi gagal mengalokasikan ruang memori baru untuk proses",
+            "dua proses mengakses halaman yang sama secara bersamaan"
+        ],
+        "a": 1,
+        "d": "Page fault adalah sebuah trap ke OS yang terjadi saat akses ke page dengan bit invalid."
+    },
+    {
+        "q": "Kondisi ketika dua atau lebih proses saling menunggu sumber daya yang sedang digunakan oleh proses lain sehingga tidak ada yang dapat melanjutkan eksekusi disebut dengan....",
+        "o": [
+            "Livelock",
+            "starvation",
+            "Synchronization",
+            "deadlock"
+        ],
+        "a": 3,
+        "d": "Deadlock ditandai dengan circular wait yang tidak bisa dipecahkan sendiri oleh proses terkait. "
+    },
+    {
+        "q": "Perbedaan utama antara binary semaphore dan counting semaphore adalah....",
+        "o": [
+            "binary semaphore hanya dapat digunakan oleh proses yang memiliki prioritas tertinggi",
+            "binary semaphore memiliki nilai 0 atau 1, sedangkan counting semaphore dapat memiliki nilai lebih dari satu",
+            "counting semaphore hanya digunakan untuk sinkronisasi antar thread, bukan proses",
+            "counting semaphore lebih lambat dari binary semaphore karena menggunakan algoritma Peterson"
+        ],
+        "a": 1,
+        "d": "Binary semaphore sering disebut sebagai Mutex (Mutual Exclusion)."
+    },
+    {
+        "q": "Virtual memory dalam sistem komputer adalah....",
+        "o": [
+            "teknik pengaturan ruang penyimpanan fisik tambahan yang terdapat pada hard disk",
+            "teknik yang memisahkan memori logis dan memori fisik",
+            "bagian dari cache yang digunakan untuk mempercepat proses CPU",
+            "sistem pengganti RAM dengan menggunakan register CPU"
+        ],
+        "a": 1,
+        "d": "Virtual memory memungkinkan CPU mengakses memori logis seolah-olah RAM berukuran sangat besar."
+    },
+    {
+        "q": "Tujuan utama dari manajemen ruang kosong (free space management) pada sistem berkas adalah...",
+        "o": [
+            "menentukan urutan berkas yang akan dieksekusi oleh CPU",
+            "melacak blok disk yang kosong agar dialokasikan untuk berkas baru",
+            "mengatur prioritas proses dalam memori utama untuk alokasi berkas baru",
+            "menghapus blok data yang tidak digunakan secara otomatis"
+        ],
+        "a": 1,
+        "d": "Free space management memastikan data baru tidak menimpa data lama yang masih valid."
+    },
+    {
+        "q": "Berikut ini yang termasuk operasi dasar pada berkas dalam sistem operasi adalah....",
+        "o": [
+            "fetching, compiling dan executing",
+            "compiling, creating dan linking",
+            "scheduling, deleting dan dispatching",
+            "creating, reading, writing, dan deleting"
+        ],
+        "a": 3,
+        "d": "Ini adalah set instruksi dasar yang disediakan API sistem file."
+    },
+    {
+        "q": "Dalam konteks sistem operasi, file dan direktori memiliki peran berbeda. Pernyataan berikut yang paling tepat menjelaskan perbedaan keduanya adalah....",
+        "o": [
+            "file merupakan digunakan untuk menyimpan program, sedangkan direktori hanya menyimpan gambar.",
+            "file merupakan identitas data, sedangkan direktori sebagai tempat file-file diletakkan atau disimpan.",
+            "file dan direktori memiliki fungsi yang sama, yaitu menjalankan aplikasi di sistem operasi.",
+            "file hanya dapat diakses oleh sistem operasi, sedangkan direktori hanya dapat diakses oleh pengguna"
+        ],
+        "a": 1,
+        "d": "Direktori adalah jenis file khusus yang berisi pointer/daftar nama file lainnya."
+    },
+    {
+        "q": "Salah satu cara tercepat untuk membuka Windows Explorer pada sistem operasi Windows adalah dengan...",
+        "o": [
+            "Mengklik kanan pada Desktop dan memilih Properties",
+            "Menekan kombinasi tombol Windows + E pada keyboard",
+            "Menjalankan perintah “winopen” melalui Command Prompt",
+            "Mengakses Control Panel kemudian memilih File Manager"
+        ],
+        "a": 1,
+        "d": "Windows + E adalah shortcut global untuk meluncurkan File Explorer di semua versi Windows modern."
+    },
+    {
+        "q": "Komponen berbentuk piringan yang berfungsi sebagai media penyimpanan data pada hard disk disebut....",
+        "o": [
+            "Spindle",
+            "platter",
+            "actuator",
+            "cache"
+        ],
+        "a": 1,
+        "d": "Platter dilapisi bahan magnetik untuk merekam data bit 0 dan 1."
+    },
+    {
+        "q": "Dalam pengembangan aplikasi Android, berbagai komponen digunakan untuk menangani antarmuka pengguna, interaksi, dan komunikasi antarbagian aplikasi. Manakah pernyataan berikut yang paling tepat menjelaskan fungsi Activity, Intent, Views, dan Widget ….",
+        "o": [
+            "activity hanya menangani proses background, Intent digunakan untuk menggambar UI, Views menjalankan layanan aplikasi, dan Widget menyimpan data aplikasi.",
+            "activity berfungsi menyimpan data lokal, Intent menampilkan tampilan aplikasi, Views menjalankan perintah sistem, dan Widget adalah file konfigurasi UI.",
+            "activity adalah komponen untuk mengakses database, Intent digunakan menjalankan service, Views adalah fitur animasi UI, dan Widget menjalankan proses aplikasi.",
+            "activity adalah layar antarmuka, Intent digunakan untuk berpindah antar-Activity, Views merupakan elemen UI dasar seperti tombol atau teks, dan Widget adalah elemen UI kecil yang bisa ditempatkan di home screen."
+        ],
+        "a": 3,
+        "d": "Activity mewakili satu layar tunggal dengan UI, sedangkan Intent adalah pesan untuk meminta tindakan dari komponen lain."
+    },
+    {
+        "q": "Peran manajemen memori utama dan manajemen memori sekunder dalam sistem operasi adalah….",
+        "o": [
+            "menyediakan akses langsung antara CPU dan perangkat penyimpanan agar proses input dan output berjalan otomatis.",
+            "menyimpan data dan program di memori utama tanpa perlu proses pemindahan dari media sekunder ke prosesor.",
+            "mengatur pemakaian perangkat input dan output agar setiap proses memperoleh akses sesuai kebutuhan sumber daya.",
+            "mengatur pembagian ruang penyimpanan sementara serta menyediakan lokasi penyimpanan permanen bagi data dan program"
+        ],
+        "a": 3,
+        "d": "Memori utama (RAM) berfungsi sebagai penyimpanan sementara (volatile) untuk eksekusi cepat, sedangkan memori sekunder (Disk) untuk penyimpanan permanen (non-volatile)."
+    },
+    {
+        "q": "Seorang administrator diminta menganalisis perilaku tiga perangkat berbeda: komputer Windows, server Linux, dan smartphone Android. Ketiganya menunjukkan gejala sistem melambat ketika banyak aplikasi dijalankan. Untuk menentukan penyebabnya, ia harus menerapkan pemahaman tentang konsep manajemen proses. Berdasarkan manajemen proses pada ketiga sistem operasi, langkah analisis manakah yang paling tepat dilakukan untuk mengidentifikasi sumber perlambatan….",
+        "o": [
+            "mengecek jumlah thread dan prioritas proses melalui Task Manager (Windows), top/htop (Linux), dan Android Activity Manager untuk melihat apakah ada proses dengan CPU usage tinggi.",
+            "memeriksa kapasitas penyimpanan pada ketiga perangkat tanpa melihat proses yang berjalan.",
+            "menghapus aplikasi yang tidak digunakan tanpa memeriksa status proses aktif.",
+            "mengubah seluruh aplikasi menjadi background service agar tidak mengganggu sistem."
+        ],
+        "a": 0,
+        "d": "Menganalisis penggunaan CPU dan Thread secara real-time adalah metode standar untuk menemukan proses 'rogue' atau bottleneck pada sistem."
+    },
+    {
+        "q": "Sebuah laboratorium komputer menggunakan beberapa prosesor yang saling terhubung melalui jaringan lokal (LAN), sehingga prosesor-prosesor tersebut dapat berbagi penggunaan memori, perangkat I/O, dan sumber daya lainnya. Berdasarkan konsep sistem operasi, kondisi tersebut menggambarkan sistem....",
+        "o": [
+            "terdistribusi (distributed system)",
+            "terpusat (centralized system)",
+            "batch (batch processing system)",
+            "paralel (parallel system)"
+        ],
+        "a": 0,
+        "d": "Sistem terdistribusi mengintegrasikan sumber daya dari beberapa node yang terhubung jaringan sehingga tampak sebagai satu sistem komputer bagi pengguna."
+    },
+    {
+        "q": "Dalam arsitektur Windows 32-bit, ruang alamat memori memiliki batasan tertentu yang memengaruhi kemampuan aplikasi untuk menggunakan memori. Manakah pernyataan berikut yang paling tepat menggambarkan karakteristik utama arsitektur 32-bit dalam pengalamatan memori….",
+        "o": [
+            "Arsitektur 32-bit memiliki ruang alamat sekitar 4 GB, dan ruang tersebut dibagi antara sistem operasi dan aplikasi, sehingga aplikasi besar dapat mengalami keterbatasan memori.",
+            "Arsitektur 32-bit dapat mengakses memori fisik hingga 64 GB secara langsung tanpa mekanisme tambahan.",
+            "Arsitektur 32-bit tidak menggunakan virtual memory dan hanya bergantung pada kapasitas RAM fisik.",
+            "Arsitektur 32-bit memberi setiap aplikasi ruang alamat tak terbatas selama sistem masih menyala."
+        ],
+        "a": 0,
+        "d": "Limit 4 GB berasal dari $2^{32}$ alamat unik. Biasanya Windows membagi ini menjadi 2 GB untuk Kernel dan 2 GB untuk User Mode."
+    },
+    {
+        "q": "Ciri khas sistem operasi pada generasi ketiga adalah....",
+        "o": [
+            "menggunakan Very Large Scale Integrated Circuit (VLSI) dan konsep general purpose system",
+            "menggunakan batch system untuk mengeksekusi pekerjaan secara berurutan.",
+            "memanfaatkan tabung hampa udara sebagai komponen utama komputer.",
+            "menggunakan Personal Computer (PC) dengan antarmuka user friendly."
+        ],
+        "a": 0,
+        "d": "Generasi ketiga (1965-1980) memperkenalkan IC (Integrated Circuits) yang memungkinkan fitur multiprogramming dan sistem operasi serbaguna."
+    },
+    {
+        "q": "Berikut ini merupakan beberapa definisi tentang sistem operasi menurut para ahli. Yang bukan termasuk pengertian sistem operasi adalah....",
+        "o": [
+            "software yang mengontrol hardware, hanya berupa program biasa (seperti beberapa file pada DOS).",
+            "program yang menjadikan hardware lebih mudah untuk digunakan.",
+            "sebagai resource manager yang mengatur pengguna mengakses internet.",
+            "kumpulan program yang mengatur kerja hardware, contoh: melayani permintaan pemakai."
+        ],
+        "a": 2,
+        "d": "Sistem operasi mengelola resource internal (CPU, RAM, Disk), sedangkan akses internet dikelola oleh protokol jaringan dan ISP, bukan fungsi inti OS itu sendiri."
+    },
+    {
+        "q": "Empat komponen utama yang membentuk suatu sistem komputer adalah….",
+        "o": [
+            "CPU, memori, perangkat i/o, dan sistem bus",
+            "compiler, assembler, text editor, dan database system",
+            "sistem operasi, hardware, program aplikasi, dan user",
+            "CPU, sistem operasi, program aplikasi, dan user"
+        ],
+        "a": 2,
+        "d": "Komponen utama sistem komputer secara hierarkis adalah Hardware, OS, Application Programs, dan Users."
+    },
+    {
+        "q": "Fungsi utama sistem operasi sebagai interface antara user dan hardware adalah….",
+        "o": [
+            "menghubungkan aplikasi dengan perangkat keras melalui lapisan perangkat lunak seperti device driver",
+            "menjalankan langsung semua instruksi dari pengguna ke perangkat keras tanpa melalui perantara",
+            "mengatur perangkat keras agar dapat berfungsi tanpa bantuan perangkat lunak pendukung",
+            "menggantikan fungsi device driver sehingga aplikasi dapat berkomunikasi langsung dengan perangkat keras"
+        ],
+        "a": 0,
+        "d": "OS memberikan abstraksi hardware sehingga user atau aplikasi tidak perlu menulis instruksi mesin yang rumit untuk setiap hardware."
+    },
+    {
+        "q": "Sistem operasi dengan struktur monolithic memiliki karakteristik bahwa seluruh fungsi sistem dijalankan secara terintegrasi dalam satu ruang kernel. Mekanisme dual-mode pada sistem ini berfungsi untuk….",
+        "o": [
+            "membedakan antara eksekusi instruksi yang dilakukan oleh user dan sistem operasi agar keamanan sistem tetap terjaga.",
+            "memungkinkan setiap proses pengguna mengakses seluruh memori kernel untuk mempercepat eksekusi layanan.",
+            "menjalankan semua prosedur sistem operasi dalam mode pengguna agar lebih efisien dan tidak terisolasi.",
+            "mengatur pembagian tugas sistem operasi menjadi modul-modul kecil yang bekerja secara terpisah di luar kernel."
+        ],
+        "a": 0,
+        "d": "Dual-mode (User Mode vs Kernel Mode) mencegah aplikasi pengguna mengeksekusi instruksi berbahaya yang bisa merusak sistem."
+    },
+    {
+        "q": "Sinkronisasi proses dalam sistem operasi diperlukan untuk memastikan bahwa dua atau lebih proses yang mengakses data yang sama tidak menyebabkan konflik. Tujuan utama sinkronisasi proses adalah untuk menjaga ....",
+        "o": [
+            "kecepatan proses berjalan lebih tinggi daripada proses lain",
+            "konsistensi dan integritas data selama proses berjalan secara bersamaan",
+            "agar setiap proses selalu mendapatkan akses CPU tanpa henti",
+            "penggunaan memori menjadi lebih besar agar proses lebih aman"
+        ],
+        "a": 1,
+        "d": "Tanpa sinkronisasi, akan terjadi Race Condition di mana hasil akhir data bergantung pada urutan eksekusi proses yang tidak menentu."
+    },
+    {
+        "q": "Yang dimaksud dengan alokasi file dalam sistem berkas adalah...",
+        "o": [
+            "proses penentuan lokasi file di memori utama agar dapat diakses oleh CPU",
+            "cara mengatur ruang disk yang digunakan untuk menyimpan file",
+            "proses menghubungkan file dengan direktori induknya dalam struktur hierarki",
+            "teknik mengatur hak akses pengguna terhadap file"
+        ],
+        "a": 1,
+        "d": "Metode alokasi (seperti Contiguous, Linked, atau Indexed) menentukan bagaimana blok-blok pada disk fisik diberikan untuk sebuah file."
+    },
+    {
+        "q": "Salah satu manfaat utama dari multithreading dalam sistem operasi adalah ....",
+        "o": [
+            "meningkatkan waktu respons dan pemanfaatan CPU karena beberapa thread dapat berjalan secara bersamaan",
+            "membuat setiap thread memiliki ruang memori terpisah dari proses induknya",
+            "menjamin bahwa setiap thread selesai tanpa mengalami interupsi",
+            "mengurangi kebutuhan penggunaan CPU karena proses hanya dijalankan satu per satu"
+        ],
+        "a": 0,
+        "d": "Multithreading mengizinkan aplikasi tetap responsif (misal: UI tidak hang) meskipun tugas berat sedang diproses di background."
+    },
+    {
+        "q": "Pada model hubungan antara user thread dan kernel thread, terdapat model many-to-one, one-to-one, dan many-to-many. Model many-to-one memiliki karakteristik bahwa....",
+        "o": [
+            "satu user thread dipetakan ke banyak kernel thread",
+            "banyak user thread dipetakan ke satu kernel thread",
+            "setiap user thread memiliki kernel thread masing-masing",
+            "user thread tidak memerlukan kernel thread untuk berjalan"
+        ],
+        "a": 1,
+        "d": "Kelemahan model many-to-one adalah jika satu user thread melakukan blocking system call, seluruh proses akan ikut terhenti (blocked)."
+    },
+    {
+        "q": "Efisiensi dalam penjadwalan disk terutama dipengaruhi oleh tiga komponen utama, yaitu...",
+        "o": [
+            "seek time, rotational delay, dan transfer rate",
+            "seek time, boot time, dan swap time",
+            "read time, write time, dan execute time",
+            "access time, buffer size, dan cache hit ratio"
+        ],
+        "a": 0,
+        "d": "Seek time (gerakan head ke track) adalah komponen waktu yang paling lambat dan paling kritikal untuk dioptimasi dalam penjadwalan disk."
+    },
+    {
+        "q": "Pernyataan berikut yang benar mengenai konsep mesin virtual adalah …",
+        "o": [
+            "mesin virtual menggabungkan semua perangkat keras menjadi satu proses besar",
+            "mesin virtual memungkinkan satu perangkat keras menjalankan beberapa sistem operasi secara bersamaan",
+            "mesin virtual ditujukan untuk mempercepat proses kernel agar lebih efisien",
+            "mesin virtual hanya bekerja pada sistem operasi berbasis UNIX"
+        ],
+        "a": 1,
+        "d": "Virtual Machine mengisolasi hardware melalui layer Hypervisor sehingga satu PC fisik dapat memiliki beberapa Guest OS otonom."
+    },
+    {
+        "q": "Microsoft Azure merupakan salah satu platform cloud terkemuka yang digunakan dalam pengembangan dan pengelolaan layanan digital. Manakah pernyataan berikut yang paling tepat menggambarkan fungsi utama Microsoft Azure….",
+        "o": [
+            "Platform yang hanya menyediakan layanan penyimpanan file untuk sistem operasi Windows.",
+            "Platform cloud yang menyediakan berbagai layanan cloud computing dan sebuah portal internet untuk mengakses dan manajemen sumber daya yang disediakan Microsoft",
+            "Aplikasi desktop Windows untuk meningkatkan kecepatan prosesor komputer.",
+            "Sistem operasi baru yang menggantikan Windows dan Linux di lingkungan server."
+        ],
+        "a": 1,
+        "d": "Azure adalah layanan Public Cloud yang mencakup IaaS, PaaS, dan SaaS untuk kebutuhan komputasi skala global."
+    },
+    {
+        "q": "Pada siklus hidup proses, suatu proses berpindah dari Running ke Waiting/Blocked jika…",
+        "o": [
+            "proses selesai dieksekusi oleh CPU",
+            "terjadi permintaan I/O atau proses menunggu suatu event",
+            "proses siap untuk diproses oleh CPU",
+            "proses baru saja dibuat oleh sistem operasi"
+        ],
+        "a": 1,
+        "d": "Proses masuk ke status Waiting karena harus menunggu event eksternal (seperti pembacaan disk atau input keyboard) sebelum bisa lanjut running. "
+    },
+    {
+        "q": "Context switching terjadi ketika CPU menghentikan sementara proses yang sedang berjalan, menyimpan status proses tersebut ke dalam PCB, kemudian memuat proses lain agar dapat ....",
+        "o": [
+            "dihapus dari sistem dan tidak dilanjutkan lagi",
+            "melanjutkan eksekusi dari titik terakhir proses sebelumnya",
+            "dikompresi ukurannya agar lebih ringan",
+            "dipindahkan ke penyimpanan eksternal untuk disimpan sementara"
+        ],
+        "a": 1,
+        "d": "Context switch adalah mekanisme kunci multitasking yang memungkinkan user merasa seolah banyak aplikasi berjalan barengan padahal CPU berganti-ganti sangat cepat."
+    },
+    {
+        "q": "Segmentasi dalam sistem operasi adalah teknik manajemen memori yang....",
+        "o": [
+            "membagi memori menjadi blok-blok berukuran tetap",
+            "mendukung cara pandang programmer terhadap memori",
+            "menyimpan semua proses dalam satu area memori utama",
+            "menggabungkan beberapa partisi menjadi satu area memori besar"
+        ],
+        "a": 1,
+        "d": "Berbeda dengan paging (blok tetap), segmentasi membagi memori berdasarkan unit logis seperti Fungsi, Objek, atau Stack."
+    },
+    {
+        "q": "Perintah yang digunakan untuk membuat file kosong baru di sistem operasi Linux adalah...",
+        "o": [
+            "mkdir",
+            "rm",
+            "touch",
+            "mv"
+        ],
+        "a": 2,
+        "d": "Perintah 'touch' menciptakan file dengan ukuran 0 byte atau memperbarui stempel waktu file yang sudah ada."
+    },
+    {
+        "q": "Alokasi memori dengan ukuran tetap untuk setiap partisi disebut....",
+        "o": [
+            "fixed partition",
+            "dynamic partition",
+            "variable allocation",
+            "swapping memory"
+        ],
+        "a": 0,
+        "d": "Fixed partition sering menyebabkan fragmentasi internal karena sisa ruang di dalam partisi yang tidak terpakai oleh proses tidak bisa digunakan proses lain."
+    },
+    {
+        "q": "Penjadwalan CPU yang maksimum diperoleh melalui....",
+        "o": [
+            "multiprocessing",
+            "multiprogramming",
+            "multiprocess",
+            "multitasking"
+        ],
+        "a": 1,
+        "d": "Multiprogramming menjaga agar CPU tetap sibuk dengan selalu memiliki setidaknya satu proses yang siap dieksekusi saat proses lain menunggu I/O."
+    },
+    {
+        "q": "Pengertian cache memory yang tepat adalah....",
+        "o": [
+            "memori utama yang digunakan untuk menjalankan sistem operasi",
+            "memori tambahan yang menyimpan data sementara untuk mempercepat akses CPU",
+            "media penyimpanan eksternal untuk backup data",
+            "bagian dari memori sekunder yang menyimpan file pengguna"
+        ],
+        "a": 1,
+        "d": "Cache diletakkan secara fisik di dekat atau di dalam CPU untuk mengatasi perbedaan kecepatan yang drastis antara CPU dan RAM."
+    },
+    {
+        "q": "Perbedaan mendasar antara konsep sistem file di Windows dan Linux adalah...",
+        "o": [
+            "Windows menggunakan struktur berbasis root (/) sedangkan Linux berbasis drive-letter (C:, D:, E:)",
+            "Windows menggunakan berbasis drive-letter (C:, D:, E:) sedangkan Linux struktur berbasis root (/)",
+            "Keduanya menggunakan struktur direktori yang sama tetapi berbeda nama ekstensi file",
+            "Linux hanya dapat menggunakan satu partisi, sedangkan Windows dapat menggunakan banyak partisi"
+        ],
+        "a": 1,
+        "d": "Linux memperlakukan semuanya sebagai file dan menyatukan semua storage di bawah direktori root (/), sedangkan Windows memisahkannya per drive fisik/partisi."
+    },
+    {
+        "q": "Manajemen file dan direktori dalam sistem operasi bertujuan utama untuk...",
+        "o": [
+            "mengatur cara proses dieksekusi dalam CPU secara berurutan",
+            "mengatur file serta direktori di dalam media penyimpanan",
+            "mengelola penggunaan memori utama oleh aplikasi yang sedang berjalan",
+            "mengatur komunikasi antarperangkat keras melalui driver"
+        ],
+        "a": 1,
+        "d": "Tujuannya adalah abstraksi hardware penyimpanan agar user bisa mengelola data melalui nama file dan folder tanpa peduli alamat blok fisik di disk."
+    },
+    {
+        "q": "Page fault dapat diketahui dari….",
+        "o": [
+            "CPU tidak dapat menemukan instruksi di dalam cache memory",
+            "Penggunaan skema bit valid-tidak valid",
+            "sistem operasi gagal mengalokasikan ruang memori baru untuk proses",
+            "dua proses mengakses halaman yang sama secara bersamaan"
+        ],
+        "a": 1,
+        "d": "OS memberikan bit 'Invalid' pada Page Table jika halaman tersebut belum dimuat ke RAM fisik."
+    },
+    {
+        "q": "Keadaan di mana suatu proses tidak pernah mendapatkan sumber daya yang dibutuhkan karena selalu didahului oleh proses lain disebut dengan....",
+        "o": [
+            "deadlock",
+            "starvation",
+            "race condition",
+            "mutual exclusion"
+        ],
+        "a": 1,
+        "d": "Starvation sering terjadi pada algoritma penjadwalan prioritas di mana proses dengan prioritas rendah 'terabaikan' selamanya."
+    },
+    {
+        "q": "Semaphore dalam sistem operasi digunakan untuk ....",
+        "o": [
+            "menghapus proses yang sedang menggunakan sumber daya",
+            "mengatur akses ke sumber daya bersama agar tidak terjadi race condition",
+            "menggandakan jumlah thread agar proses lebih cepat",
+            "menentukan urutan scheduling proses pada CPU"
+        ],
+        "a": 1,
+        "d": "Semaphore adalah variabel sinkronisasi yang digunakan untuk membatasi jumlah proses yang masuk ke Critical Section."
+    },
+    {
+        "q": "Konsep virtual memory pertama kali diperkenalkan oleh....",
+        "o": [
+            "Bill Gates",
+            "Alan Turing",
+            "John Fotheringham",
+            "Charles Babbage"
+        ],
+        "a": 2,
+        "d": "John Fotheringham mempublikasikan konsep ini sekitar tahun 1961 untuk komputer sistem Atlas di Manchester."
+    },
+    {
+        "q": "Pada teknik bit vector (bitmap) dalam pengelolaan ruang kosong, setiap blok disk direpresentasikan oleh...",
+        "o": [
+            "sebuah pointer yang menunjuk blok kosong berikutnya untuk digunakan",
+            "sebuah byte yang menyimpan alamat blok disk",
+            "sebuah bit yang menunjukkan blok kosong atau telah digunakan",
+            "sebuah tabel yang menyimpan nama dan lokasi direktori"
+        ],
+        "a": 2,
+        "d": "Jika blok ke-i bernilai 1 berarti terisi, jika 0 berarti bebas (atau sebaliknya). Metode ini sangat efisien untuk disk berukuran besar."
+    },
+    {
+        "q": "Dalam sistem operasi, berkas (file) didefinisikan sebagai....",
+        "o": [
+            "kumpulan data atau informasi yang disimpan di memori utama secara sementara",
+            "kumpulan data yang saling berhubungan dan diberi nama pada perangkat penyimpanan",
+            "struktur data yang hanya digunakan oleh sistem operasi untuk proses booting",
+            "area memori sementara untuk proses yang sedang berjalan"
+        ],
+        "a": 1,
+        "d": "Berkas adalah unit penyimpanan logis terkecil yang diabstraksikan oleh OS agar data persisten di storage."
+    },
+    {
+        "q": "Berikut ini yang merupakan perbedaan utama antara regular file, directory file, dan special file adalah...",
+        "o": [
+            "Regular file berisi data, directory file menyimpan informasi daftar file, dan special file merepresentasikan perangkat I/o.",
+            "Regular file menyimpan file sistem, directory file menyimpan aplikasi, dan special file menyimpan file multimedia.",
+            "Regular file hanya dapat dibaca, directory file hanya dapat ditulis, dan special file tidak dapat diakses.",
+            "Regular file digunakan untuk jaringan, directory file untuk memori utama, dan special file untuk penyimpanan sekunder."
+        ],
+        "a": 0,
+        "d": "Di sistem UNIX, 'everything is a file'. Special files digunakan untuk berkomunikasi dengan hardware (keyboard, mouse, disk)."
+    },
+    {
+        "q": "Dalam sistem operasi Windows, operasi delete file secara permanen tanpa melewati Recycle Bin dapat dilakukan dengan cara...",
+        "o": [
+            "Menekan tombol Delete pada file yang dipilih",
+            "Menekan tombol Ctrl + Delete",
+            "Menekan kombinasi tombol Shift + Delete",
+            "Menghapus file melalui menu Properties"
+        ],
+        "a": 2,
+        "d": "Kombinasi Shift+Del memerintahkan Windows untuk langsung menghapus metadata file dari index MFT tanpa memindahkannya ke folder sampah."
+    },
+    {
+        "q": "Dalam struktur fisik hard disk, kumpulan track yang sejajar secara vertikal pada beberapa platter disebut....",
+        "o": [
+            "sector",
+            "cluster",
+            "cylinder",
+            "block"
+        ],
+        "a": 2,
+        "d": "Cylinder sangat penting karena pembacaan data di cylinder yang sama tidak memerlukan pergerakan head fisik, sehingga lebih cepat. "
+    },
+    {
+        "q": "Dalam pengembangan aplikasi Android, Google menyediakan berbagai Google APIs untuk menambah kemampuan aplikasi tanpa perlu membangun fitur dari awal. Manakah pernyataan berikut yang paling tepat menggambarkan fungsi utama Google APIs….",
+        "o": [
+            "Google APIs menyediakan layanan seperti Maps, Location, Authentication, dan Cloud Messaging yang memungkinkan aplikasi berintegrasi dengan layanan Google secara mudah dan aman.",
+            "Google APIs berfungsi menggantikan library bawaan Android sehingga aplikasi tidak perlu menggunakan framework Android.",
+            "Google APIs hanya menyediakan widget tampilan seperti tombol, gambar, dan layout untuk membangun UI aplikasi.",
+            "Google APIs digunakan khusus untuk mengoptimalkan performa hardware seperti CPU dan RAM, tanpa menyediakan akses layanan internet."
+        ],
+        "a": 0,
+        "d": "Google APIs (GMS - Google Mobile Services) memberikan kemampuan tingkat lanjut yang terintegrasi dengan ekosistem cloud Google."
+    },
+    {
+        "q": "Dalam sistem operasi, fungsi utama manajemen proses adalah....",
+        "o": [
+            "mengelola pelaksanaan, penundaan, dan penghentian proses pada sistem komputer.",
+            "mengatur seluruh aktivitas perangkat keras agar dapat bekerja secara paralel.",
+            "menyediakan mekanisme untuk mengatur komunikasi antara pengguna dan sistem file.",
+            "mengontrol penggunaan perangkat penyimpanan agar tidak terjadi fragmentasi data."
+        ],
+        "a": 0,
+        "d": "Manajemen proses mencakup pembuatan, sinkronisasi, dan penjadwalan agar CPU dapat bekerja secara efisien."
+    },
+    {
+        "q": "Dalam sistem operasi, pengaturan I/O yang dilakukan dengan baik akan memengaruhi performa sistem secara keseluruhan. Fungsi manajemen I/O yang paling berperan dalam meningkatkan efisiensi kerja CPU adalah....",
+        "o": [
+            "scheduling, karena setiap perangkat diberi giliran penggunaan I/O secara bergantian agar tidak terjadi konflik akses.",
+            "spooling, karena pekerjaan disimpan terlebih dahulu dalam antrian sebelum dikirim ke perangkat yang memerlukannya.",
+            "buffering, karena memungkinkan proses penyimpanan sementara data sehingga CPU tidak perlu menunggu operasi I/O selesai.",
+            "driver management, karena sistem operasi menyediakan pengendali perangkat keras agar operasi dapat dilakukan dengan benar"
+        ],
+        "a": 2,
+        "d": "Buffering mengatasi perbedaan kecepatan antara CPU yang sangat cepat dan perangkat I/O (seperti keyboard atau printer) yang sangat lambat."
+    },
+    {
+        "q": "Seorang teknisi harus menganalisis penyebab sebuah PC Windows sering mengalami freeze saat menjalankan beberapa aplikasi sekaligus. Untuk melakukan diagnosis yang tepat, ia perlu memahami cara kerja Task Manager dalam memantau proses dan sumber daya sistem. Manakah langkah analisis yang paling tepat sesuai fungsi Task Manager….",
+        "o": [
+            "Membuka File Explorer untuk melihat ukuran aplikasi, tanpa melihat proses yang sedang berjalan di Task Manager.",
+            "Menghapus beberapa aplikasi melalui Control Panel agar sistem lebih ringan tanpa mengecek penggunaan sumber daya.",
+            "Menggunakan Task Manager untuk memantau penggunaan CPU, Memory, Disk, dan Network pada tab Processes, lalu mengidentifikasi proses yang menggunakan sumber daya berlebihan.",
+            "Mengubah tema Windows menjadi mode ringan tanpa memeriksa aktivitas proses terlebih dahulu"
+        ],
+        "a": 2,
+        "d": "Task Manager adalah alat diagnostik utama Windows untuk melihat beban kerja hardware secara real-time."
+    },
+    {
+        "q": "Dalam sebuah organisasi, setiap komputer memiliki prosesor dan memori sendiri, namun tetap saling terhubung melalui jaringan untuk berbagi sumber daya, meningkatkan komputasi, dan menjaga keandalan sistem. Sistem operasi yang digunakan pada kondisi tersebut adalah….",
+        "o": [
+            "sistem operasi jaringan yang berfungsi untuk menghubungkan komputer dengan server pusat secara langsung.",
+            "sistem operasi terdistribusi dimana prosesor saling berkomunikasi, berbagi sumber daya antar komputer dalam satu sistem.",
+            "sistem operasi tunggal yang menjalankan satu prosesor utama dengan semua perangkat keras dikendalikan secara lokal.",
+            "sistem operasi paralel yang menggunakan satu memori bersama dan memproses tugas secara bergantian pada satu CPU"
+        ],
+        "a": 1,
+        "d": "Ini adalah karakteristik sistem terdistribusi (Distributed OS) di mana user merasa menggunakan satu komputer padahal terdiri dari banyak node jaringan."
+    },
+    {
+        "q": "Prinsip kerja dari sistem multiprogramming adalah….",
+        "o": [
+            "menjalankan beberapa proses yang tersimpan dalam memori utama dengan pengaturan waktu eksekusi bergantian oleh CPU.",
+            "mengalokasikan setiap proses ke prosesor yang berbeda agar semua tugas selesai dalam waktu bersamaan.",
+            "menyimpan satu proses di memori utama dan menunggu proses tersebut selesai sebelum memuat proses lainnya.",
+            "menjalankan seluruh proses secara paralel dengan membagi sumber daya ke semua program secara bersamaan."
+        ],
+        "a": 0,
+        "d": "Multiprogramming memastikan CPU tidak pernah menganggur (idle) saat satu proses sedang menunggu input/output (I/O)."
+    },
+    {
+        "q": "Fungsi sistem operasi sebagai resource manager adalah....",
+        "o": [
+            "membatasi pengguna agar tidak menjalankan banyak program.",
+            "mengalokasikan prosesor, memori, dan perangkat I/O sesuai kebutuhan program.",
+            "menyimpan semua instruksi sistem di penyimpanan sekunder",
+            "menjalankan perintah pengguna secara langsung ke perangkat keras"
+        ],
+        "a": 1,
+        "d": "OS bertindak sebagai manajer yang adil dalam mengelola resource hardware yang terbatas untuk banyak aplikasi/user yang berkompetisi."
+    },
+    {
+        "q": "Sebuah ponsel Android mulai terasa lambat, aplikasi sering menutup sendiri, dan notifikasi muncul bahwa ruang penyimpanan hampir habis. Pengguna ingin memperbaiki performa perangkat tanpa menghapus file penting seperti foto atau dokumen. Ia mengetahui ada fitur Cleaner, tetapi tidak memahami fungsi utamanya. Berdasarkan fungsi Cleaner di Android, tindakan manakah yang paling tepat untuk memperbaiki masalah tersebut….",
+        "o": [
+            "menggunakan Cleaner untuk menghapus file sampah, cache aplikasi, dan sisa- sisa instalasi yang tidak dibutuhkan sehingga ruang penyimpanan longgar dan performa meningkat.",
+            "menggunakan Cleaner untuk memindahkan semua file ke kartu SD tanpa melihat kategorinya.",
+            "menggunakan Cleaner untuk menghapus aplikasi sistem bawaan agar penyimpanan bertambah.",
+            "menggunakan Cleaner untuk melakukan factory reset agar seluruh penyimpanan kembali kosong"
+        ],
+        "a": 0,
+        "d": "Cleaner menghapus file cache yang bersifat temporer sehingga memberikan ruang fisik pada storage tanpa mengorbankan file pengguna."
+    },
+    {
+        "q": "Seorang teknisi menemukan bahwa PC Windows sering lambat ketika membuka aplikasi berat. Untuk menjelaskan penyebabnya kepada pengguna, ia harus menerapkan konsep manajemen memori Windows, termasuk working set, virtual memory, dan paging file. Penjelasan mana yang paling tepat menggambarkan bagaimana Windows mengelola memori dan mengapa hal tersebut dapat memengaruhi kinerja….",
+        "o": [
+            "Windows hanya menggunakan RAM fisik dan tidak pernah memakai virtual memory, sehingga aplikasi berat langsung menyebabkan error.",
+            "Windows mengalokasikan memori ke setiap proses melalui working set, dan ketika RAM penuh, sistem memindahkan sebagian data ke paging file (virtual memory), sehingga kinerja dapat menurun jika penggunaan memori sangat tinggi.",
+            "Windows menjalankan semua aplikasi langsung dari hard disk tanpa menggunakan RAM, sehingga kecepatan aplikasi tidak dipengaruhi oleh memori.",
+            "Windows memblokir aplikasi berat secara otomatis agar tidak mengganggu sistem, sehingga tidak terkait dengan manajemen memori."
+        ],
+        "a": 1,
+        "d": "Proses pemindahan data antara RAM dan Disk (Paging) membutuhkan waktu I/O yang tinggi, yang mengakibatkan sistem terasa lambat (thrashing)."
+    },
+    ];
+
+    let correctCount = 0;
+    let answeredQuestions = 0;
+
+    function init() {
+        const mount = document.getElementById('questions-mount');
+        // Menggunakan idx + 1 agar dimulai dari No. 1
+        mount.innerHTML = examData.map((item, idx) => `
+            <div class="dossier-card" id="card-${idx}">
+                <span class="case-number">CASEFILE #00${idx + 1}</span>
+                <div class="q-text">${item.q}</div>
+                <div class="option-container">
+                    ${item.o.map((opt, i) => `
+                        <div class="option-item" id="q${idx}o${i}" onclick="record(${idx}, ${i})">
+                            ${opt}
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="intel-report" id="report-${idx}">
+                    <strong>INTEL REPORT:</strong> ${item.d}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function record(qIdx, oIdx) {
+        const item = examData[qIdx];
+        if (document.getElementById(`q${qIdx}o${item.a}`).classList.contains('disabled')) return;
+
+        const isCorrect = oIdx === item.a;
+        if (isCorrect) correctCount++;
+        answeredQuestions++;
+
+        item.o.forEach((_, i) => {
+            const el = document.getElementById(`q${qIdx}o${i}`);
+            el.classList.add('disabled');
+            if (i === item.a) el.classList.add('selected-correct');
+            if (i === oIdx && oIdx !== item.a) el.classList.add('selected-wrong');
+        });
+
+        document.getElementById(`report-${qIdx}`).style.display = 'block';
+
+        if (answeredQuestions === examData.length) {
+            document.getElementById('finalize-btn').style.display = 'inline-block';
+        }
+    }
+
+    function processResults() {
+        const total = examData.length;
+        const score = Math.round((correctCount / total) * 100);
+        document.getElementById('exam-area').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('score-display').innerText = score + "%";
+        document.getElementById('correct-count').innerText = correctCount;
+        document.getElementById('total-questions').innerText = total;
+        
+        const stamp = document.getElementById('stamp');
+        if(score >= 70) {
+            stamp.innerText = "QUALIFIED";
+            stamp.className = "status-stamp status-pass";
+            document.getElementById('summary-text').innerText = "Agen Terverifikasi. Kompetensi teknis sesuai standar Biro.";
+        } else {
+            stamp.innerText = "REJECTED";
+            stamp.className = "status-stamp status-fail";
+            document.getElementById('summary-text').innerText = "Akses Ditolak. Kapabilitas subjek di bawah ambang batas minimal.";
+        }
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
